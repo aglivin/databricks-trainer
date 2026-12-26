@@ -1,4 +1,4 @@
-const VERSION = '3e376c6c813b';
+const VERSION = '3cbf329c53ee';
 const PREFIX = 'dbx-trainer-';
 const CACHE = PREFIX + VERSION;
 const CORE = [
@@ -59,7 +59,7 @@ const respond = async (request) => {
   const cache = await caches.open(CACHE);
   const url = new URL(request.url);
   if (request.mode === 'navigate') {
-    const isStart = url.origin + url.pathname === self.registration.scope;
+    const isStart = ['', 'index.html'].some((file) => url.origin + url.pathname === self.registration.scope + file);
     return (isStart && (await cache.match('./'))) || fetch(request);
   }
   return (await cache.match(request, { ignoreSearch: true })) || fetch(request);

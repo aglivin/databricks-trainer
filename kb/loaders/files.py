@@ -1,20 +1,24 @@
 import json
 import re
+import unicodedata
 from bisect import bisect_right
 from datetime import UTC, datetime
 from pathlib import Path
 
 from pypdf import PdfReader
 
+from kb.config import AUTO_LANG
+from kb.language import detect_language
 from kb.models import Content, Document, ImportedAnswer, Question, Section
 
 TIMESTAMP = re.compile(r"^\[((?:\d+:)?\d+:\d\d)\]\((https?://\S+?)\)\s*(.*)", re.DOTALL)
+FENCE = re.compile(r"\s*```[^`]*$")
 APP_RATINGS = {"k": "know", "u": "unsure", "d": "dont_know"}
 SPARSE_PAGE_CHARS = 200
 
 
 def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:80]
+    return re.sub(r"[\W_]+", "-", unicodedata.normalize("NFC", text).lower()).strip("-")[:80]
 
 
 def drop_frontmatter(text: str) -> str:
@@ -23,16 +27,16 @@ def drop_frontmatter(text: str) -> str:
 
 def markdown_sections(text: str, title: str) -> list[Section]:
     sections, heading, lines, fenced = [], title, [], False
-    for line in [*text.splitlines(), "# "]:
-        fenced ^= line.startswith("```")
+    for line in text.splitlines():
+        fenced ^= bool(FENCE.match(line))
         match = re.match(r"#{1,6} (.*)", line)
         if match and not fenced:
-            if body := "\n".join(lines).strip():
-                sections.append(Section(heading, body))
+            sections.append(Section(heading, "\n".join(lines).strip()))
             heading, lines = match[1].strip(), []
         else:
             lines.append(line)
-    return sections
+    sections.append(Section(heading, "\n".join(lines).strip()))
+    return [section for section in sections if section.text]
 
 
 def markdown_title(text: str, fallback: str) -> str:
@@ -43,12 +47,13 @@ def markdown_title(text: str, fallback: str) -> str:
 def load_markdown(path: Path, spec: dict) -> Content:
     text = drop_frontmatter(path.read_text(encoding="utf-8"))
     title = markdown_title(text, path.stem)
+    lang = detect_language(text) if spec["lang"] == AUTO_LANG else spec["lang"]
     document = Document(
-        id=f"{spec['name']}/{slug(path.stem)}/{spec['lang']}",
+        id=f"{spec['name']}/{slug(path.stem)}/{lang}",
         source=spec["name"],
         kind=spec.get("kind", "note"),
         title=title,
-        lang=spec["lang"],
+        lang=lang,
         trust=spec["trust"],
         path=str(path),
         sections=tuple(markdown_sections(text, title)),

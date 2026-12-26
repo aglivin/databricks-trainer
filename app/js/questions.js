@@ -12,7 +12,8 @@
   const baseDefault = () => ({ a: {}, t: '-1', m: 'all', p: 0, b: 0, o: { t: '-1', m: 'all', p: 0 } });
   let baseState = { ...baseDefault(), ...App.store.map('dbxquiz1') };
   const bankDefault = () => ({ c: 0, k: 0, s: '', m: 'all', p: 0 });
-  let bankFilter = { ...bankDefault(), ...App.store.map('dbxoss1f') };
+  const cleanBankFilter = (value) => ({ ...bankDefault(), ...value, c: Number.isInteger(value.c) && value.c >= 0 && value.c <= 5 ? value.c : 0 });
+  let bankFilter = cleanBankFilter(App.store.map('dbxoss1f'));
 
   const fromExam = (set, topics) => (q) => ({
     kind: 'multi', set, key: examKey(q[3]), topic: topics[q[0]] ?? '', level: q[1], lesson: q[2], lang: 'ru', q: q[3], code: q[4],
@@ -113,6 +114,7 @@
     return baseState;
   };
   Q.saveBase = () => App.store.set('dbxquiz1', baseState);
+  Q.cleanBankFilter = cleanBankFilter;
   Q.bankView = () => bankFilter;
   Q.saveBank = () => App.store.set('dbxoss1f', bankFilter);
   Q.baseTopics = BASE_TOPICS;
@@ -120,7 +122,7 @@
     examAnswers = App.store.map('dbxexam1');
     bankAnswers = App.store.map('dbxoss1');
     baseState = { ...baseDefault(), ...App.store.map('dbxquiz1') };
-    bankFilter = { ...bankDefault(), ...App.store.map('dbxoss1f') };
+    bankFilter = cleanBankFilter(App.store.map('dbxoss1f'));
   };
 
   const inline = (text) =>

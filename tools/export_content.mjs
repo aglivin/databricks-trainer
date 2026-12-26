@@ -150,6 +150,7 @@ const planDocument = (day, lang) =>
     sections: [[pick(day.t, lang), join(bullets(day.do.map((x) => pick(x, lang))), day.blocks.map(blockName).join(", "))]],
   });
 
+const lastLine = (text) => text.replace(/^```[^]*?^```/gm, "").split("\n").filter((line) => line.trim()).at(-1);
 const markdownText = (q, value) => (q.kind === "bank" ? String(value) : rich(value));
 const quizDocument = (q, lang, source, id, topic, path) => {
   const say = (value) => markdownText(q, pick(value, lang));
@@ -161,7 +162,7 @@ const quizDocument = (q, lang, source, id, topic, path) => {
   const explanation = join(q.sum && say(q.sum), q.solution && `${label("solution")}:\n${fence(q.solution)}`, q.en, q.ru);
   const trust = Q.isUnverified(q) || q.set === "base" ? "unverified" : "verified";
   addDocument({
-    id, source, kind: "question", title: say(q.q).split("\n").filter(Boolean).at(-1).slice(0, 200), lang, topic, path, links: q.links, trust,
+    id, source, kind: "question", title: lastLine(say(q.q)).slice(0, 200), lang, topic, path, links: q.links, trust,
     sections: [[label("question"), join(question, optionLines)], [label("why"), explanation]],
   });
   questions.push({ id, source, block: topic, level: q.level, lang, question, options, answer: right.join("\n"), explanation, trust });

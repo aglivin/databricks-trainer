@@ -197,13 +197,20 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
     paint(true);
   };
 
-  const openSet = async (id, args, main) => {
+  const openSet = async (id, args, main, previous) => {
     const set = SETS[id];
     const topicLesson = id === 'topic' ? Data.byId.get(args[0]) : null;
-    if (id === 'mistakes') mistakes = null;
+    const path = [id, ...args].join('/');
+    const kept = previous?.path === path ? previous : null;
+    if (id === 'mistakes' && !kept) mistakes = null;
     const title = topicLesson ? `${t('setTopic')}: ${Data.view(topicLesson).t}` : t(set.title);
     const backTo = topicLesson ? topicLesson.id + '/' + Data.view(topicLesson).steps.length : 'practice';
     main.innerHTML = `<div class="page narrow withbar"><a class="crumblink" href="#/${backTo}">${icons.back}${esc(topicLesson ? Data.view(topicLesson).t : t('nav_practice'))}</a><header class="pagehead"><h1 tabindex="-1">${esc(title)}</h1><p>${esc(t(set.text))}</p></header><div id="filters"></div><div id="runner"><p class="muted">${esc(t('loading'))}</p></div><div id="score"></div>${id === 'oss' ? licenseHtml() : ''}</div>`;
+    if (kept) {
+      state = kept;
+      paint();
+      return title;
+    }
     const token = App.route;
     let items;
     try {
@@ -214,10 +221,10 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
     }
     if (App.route !== token) return title;
     const access = set.access || memoryAccess(`topic-${args[0]}`);
-    state = { id, items, access, view: access.read() };
+    state = { id, path, items, access, view: access.read() };
     if (!MODES.includes(state.view.mode) || id === 'mistakes') state.view.mode = 'all';
     if (state.view.topic && !items.some((q) => q.topic === state.view.topic)) state.view.topic = '';
-    if (id === 'topic') state.view.pos = Math.max(0, (parseInt(args[1], 10) || 1) - 1);
+    if (id === 'topic') Object.assign(state.view, { topic: '', level: 0, mode: 'all', pos: Math.max(0, (parseInt(args[1], 10) || 1) - 1) });
     filterItems();
     persist();
     ask();
@@ -269,17 +276,22 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
       Q.reload();
       mistakes = null;
     },
+    restart() {
+      state = null;
+    },
   };
   App.sections.practice = {
     render(args, main) {
       const [id, ...rest] = args;
+      const previous = state;
       state = null;
       if (id === 'mock') return App.mock.render(rest, main);
       if (id === 'topic' && !Data.byId.has(rest[0])) return hub(main);
       if (!Object.hasOwn(SETS, id || '')) return hub(main);
-      return openSet(id, rest, main);
+      return openSet(id, rest, main, previous);
     },
     leave() {
+      state = null;
       App.mock.leave();
     },
     click(target, e) {
@@ -311,6 +323,7 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
         Q.bankView().c = +target.value;
         state.view.topic = '';
         persist();
+        state = null;
         return App.render({ keepScroll: true });
       }
       state.view[name] = ['level', 'part'].includes(name) ? +target.value : target.value;

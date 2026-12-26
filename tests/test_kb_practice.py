@@ -51,3 +51,17 @@ def test_unknown_values_are_rejected(connection):
 def test_topics_and_document(connection):
     assert {row["block"] for row in list_topics(connection, "en")["question_blocks"]} == {"spark", "delta"}
     assert get_document(connection, "interview/vacuum/en")["links"] == ["https://docs.example"]
+
+
+def test_weak_question_is_shown_in_the_language_of_the_answer(connection):
+    log_answer(connection, "interview/skew/ru", "unsure")
+    assert progress(connection)["weak"][0]["question"] == "Question interview/skew/ru?"
+    log_answer(connection, "interview/skew/en", "unsure")
+    assert progress(connection)["weak"][0]["question"] == "Question interview/skew/en?"
+
+
+def test_weak_question_without_its_translation_falls_back_to_another(connection):
+    connection.execute(
+        "INSERT INTO answers (question_id, answered_at, rating) VALUES ('interview/vacuum/de', '2026-01-01', 'unsure')"
+    )
+    assert progress(connection)["weak"][0]["question"] == "Question interview/vacuum/en?"

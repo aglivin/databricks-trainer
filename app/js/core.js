@@ -100,16 +100,31 @@
   App.toast = (text, action) => {
     const box = App.$('#toast');
     if (!box) return;
-    box.replaceChildren(document.createTextNode(text));
+    const kind = action ? 'toastoffer' : 'toastnote';
+    const row = document.createElement('div');
+    const remove = () => {
+      row.remove();
+      box.hidden = !box.children.length;
+    };
+    row.className = kind;
+    row.append(text);
+    App.$(`.${kind}`, box)?.remove();
+    box.append(row);
+    box.hidden = false;
     if (action) {
       const button = document.createElement('button');
       button.textContent = action.label;
       button.onclick = action.run;
-      box.append(button);
+      const close = document.createElement('button');
+      close.className = 'iconbtn';
+      close.innerHTML = App.icons.close;
+      close.setAttribute('aria-label', App.t('close'));
+      close.onclick = remove;
+      row.append(button, close);
+      return;
     }
-    box.hidden = false;
     clearTimeout(App.toastTimer);
-    if (!action) App.toastTimer = setTimeout(() => (box.hidden = true), 4000);
+    App.toastTimer = setTimeout(remove, 4000);
   };
 
   App.confirmTap = (button, run) => {

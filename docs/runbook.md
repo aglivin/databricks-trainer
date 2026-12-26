@@ -9,6 +9,7 @@
 | An installed copy shows old text | The version in `app/sw.js` did not change | Run `node tools/stamp_version.mjs`, reload, choose **Update** |
 | You want to test offline mode locally | The service worker is off on local addresses | Open http://127.0.0.1:8123/?sw=1 |
 | `start.command` does not open | macOS blocks a downloaded script | Run `python3 tools/serve.py` in a terminal |
+| A desktop icon stopped working | The project folder was moved | Run `tools/make_desktop_apps.sh` again |
 
 ## Content checks
 

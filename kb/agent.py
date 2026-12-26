@@ -1,10 +1,11 @@
 import json
 import os
 import subprocess
+import sys
 
 from kb.config import ROOT, db_path
 from kb.server import READ_TOOLS, SERVER_NAME, WRITE_TOOLS
-from kb.store import DatabaseMissing
+from kb.store import connect
 
 SKILL = ROOT / ".claude" / "skills" / "interview-coach" / "SKILL.md"
 MCP_CONFIG = ROOT / ".mcp.json"
@@ -12,10 +13,6 @@ LANGUAGE_NAMES = {"ru": "Russian", "en": "English", "de": "German"}
 ONE_SHOT = "\n\nYou are in ask mode with a single reply. Do not ask a follow-up question."
 ASK_MODEL = "sonnet"
 ASK_TIMEOUT = 300
-
-
-def allowed(tools: tuple[str, ...]) -> str:
-    return ",".join(f"mcp__{SERVER_NAME}__{tool}" for tool in tools)
 
 
 def server_config() -> str:
@@ -27,6 +24,20 @@ def skill_rules() -> str:
     return SKILL.read_text(encoding="utf-8").split("---\n", 2)[2].replace("Arguments: $ARGUMENTS\n\n", "")
 
 
+def isolation(tools: tuple[str, ...]) -> list[str]:
+    return [
+        "--mcp-config",
+        server_config(),
+        "--strict-mcp-config",
+        "--setting-sources",
+        "",
+        "--tools",
+        "",
+        "--allowedTools",
+        ",".join(f"mcp__{SERVER_NAME}__{tool}" for tool in tools),
+    ]
+
+
 def ask_command(question: str, lang: str | None = None) -> list[str]:
     language = f"\nAnswer in {LANGUAGE_NAMES[lang]}." if lang else ""
     return [
@@ -36,15 +47,7 @@ def ask_command(question: str, lang: str | None = None) -> list[str]:
         ASK_MODEL,
         "--system-prompt",
         skill_rules() + ONE_SHOT + language,
-        "--mcp-config",
-        server_config(),
-        "--strict-mcp-config",
-        "--setting-sources",
-        "",
-        "--tools",
-        "",
-        "--allowedTools",
-        allowed(READ_TOOLS),
+        *isolation(READ_TOOLS),
         "--permission-prompts",
         "none",
         "--no-session-persistence",
@@ -56,25 +59,27 @@ def ask_command(question: str, lang: str | None = None) -> list[str]:
 def coach_command(mode: str) -> list[str]:
     return [
         "claude",
-        "--mcp-config",
-        server_config(),
-        "--strict-mcp-config",
-        "--allowedTools",
-        allowed(READ_TOOLS + WRITE_TOOLS),
+        "--system-prompt",
+        skill_rules(),
+        *isolation(READ_TOOLS + WRITE_TOOLS),
         "--",
-        f"/interview-coach {mode}",
+        mode,
     ]
 
 
 def require_database() -> None:
-    if not db_path().exists():
-        raise DatabaseMissing(db_path())
+    with connect(db_path()):
+        pass
 
 
 def ask(question: str, lang: str | None = None) -> int:
     require_database()
     command = ask_command(question, lang)
-    return subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=ASK_TIMEOUT).returncode
+    try:
+        return subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=ASK_TIMEOUT).returncode
+    except subprocess.TimeoutExpired:
+        print(f"No answer after {ASK_TIMEOUT} seconds. Try again.", file=sys.stderr)
+        return 1
 
 
 def coach(mode: str) -> None:

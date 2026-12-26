@@ -29,6 +29,8 @@
     run.minutes > 0 &&
     Number.isFinite(run.done) &&
     run.done >= 0;
+  const validResult = (h) =>
+    [h?.d, h?.r, h?.n, h?.s].every(Number.isFinite) && !Number.isNaN(new Date(h.d).getTime()) && h.n > 0 && h.r >= 0 && h.r <= h.n;
   const read = () => {
     const run = App.store.map('dbxmock');
     return valid(run) ? run : null;
@@ -40,7 +42,7 @@
   const write = (run) => App.store.set('dbxmock', run);
   const history = () => {
     const list = App.store.get('dbxmockh', []);
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.filter(validResult) : [];
   };
   const remaining = (run) => run.minutes * 60 - (Date.now() - run.start) / 1000;
 
@@ -195,6 +197,8 @@
 
   App.mock = {
     leave,
+    history,
+    validResult,
     merge(current, incoming) {
       const own = valid(current) ? current : null;
       const other = valid(incoming) ? incoming : null;

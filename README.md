@@ -11,6 +11,8 @@ Lessons, interview questions and a local RAG agent for people who prepare for a 
 ![App: no dependencies](https://img.shields.io/badge/app-no%20dependencies-d9642c)
 ![Lessons: RU, EN, DE](https://img.shields.io/badge/lessons-RU%20%7C%20EN%20%7C%20DE-645c4f)
 
+**[Open the trainer](https://aglivin.github.io/databricks-trainer/)**
+
 [Quick start](#quick-start) · [What is inside](#what-is-inside) · [Architecture](#architecture) · [RAG agent](#how-the-agent-answers) · [Русская версия](docs/README.ru.md)
 
 <picture>
@@ -69,7 +71,9 @@ Lessons, interview questions, architectures and lesson checks are in Russian, En
 
 ## Quick start
 
-**The app** needs only Python 3, for a local web server.
+**Without installing anything:** open [aglivin.github.io/databricks-trainer](https://aglivin.github.io/databricks-trainer/). On a phone, add the page to the home screen; after the first visit it also works offline.
+
+**On your computer** the app needs only Python 3, for a local web server.
 
 ```sh
 git clone https://github.com/aglivin/databricks-trainer.git
@@ -77,7 +81,7 @@ cd databricks-trainer
 python3 tools/serve.py
 ```
 
-Open http://127.0.0.1:8123. On a Mac you can double-click `start.command` instead. Your progress stays in the browser; you can export and import it in the settings.
+Open http://127.0.0.1:8123. On a Mac you can double-click `start.command` instead, or run `tools/make_desktop_apps.sh` once to put two icons on the desktop: the trainer and the interview coach. Your progress stays in the browser. The website and the local copy keep separate progress; move it with export and import in the settings.
 
 **The knowledge base** needs [uv](https://docs.astral.sh/uv/) and Node.js. The first build downloads an embedding model. After that, build and search run on your machine.
 

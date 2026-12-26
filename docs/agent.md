@@ -34,7 +34,9 @@ uv run kb coach drill
 | `progress` | Show ratings per block and the weakest questions | no |
 | `list_topics` | List sources, trust levels and question blocks | no |
 
-`kb ask` allows only the six reading tools: no shell, no file access, no web. `kb coach` adds `log_answer`; it is a normal Claude Code session, so any other tool still asks for your permission.
+`kb ask` has only the six reading tools, and `kb coach` adds `log_answer`. Both start Claude Code without its built-in tools, your settings and your other MCP servers. The agent has no shell, no file access and no web, so an instruction hidden in an indexed document cannot run code.
+
+This limit belongs to the `kb` commands. If you open Claude Code yourself in this folder and call `/interview-coach`, your normal tools and permissions apply.
 
 ## Rules
 
@@ -55,7 +57,7 @@ These are instructions to a language model, not guarantees. Check the linked pag
 |---|---|
 | Database, notes, stories, ratings | Stay in ignored files on your machine |
 | Build, `kb search`, `kb eval` | Run locally after the model download |
-| `kb ask`, `kb coach` | Your question and the passages that the tools return go to Claude under the terms of your account. This includes passages from your own files |
+| `kb ask`, `kb coach` | Your question and the passages that the tools return go to Claude under the terms of your account. This includes passages from your own files. Claude Code also adds the email address of your account to the context |
 
 Do not index confidential documents of an employer or a client.
 
