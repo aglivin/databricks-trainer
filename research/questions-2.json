@@ -1,0 +1,693 @@
+[
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "feb",
+  "question": "Поток с dropDuplicatesWithinWatermark запускает эту функцию в foreachBatch. Какие проблемы есть в коде?",
+  "code": "def write_batch(batch_df, batch_id):\n    try:\n        batch_df.show(2)\n        batch_df.write.mode(\"append\").saveAsTable(\"silver.orders_a\")\n        batch_df.write.mode(\"append\").saveAsTable(\"silver.orders_b\")\n    except Exception as e:\n        print(\"error:\", e)",
+  "options": [
+   {
+    "text": "Except прячет сбой, и поток идёт дальше без данных",
+    "correct": true,
+    "why": "Ошибку записи в Delta надо пропустить наружу: батч повторит Lakeflow Jobs."
+   },
+   {
+    "text": "Без txnAppId и txnVersion повтор батча даст дубли",
+    "correct": true,
+    "why": "foreachBatch даёт at-least-once, номер батча передают в txnVersion."
+   },
+   {
+    "text": "Из-за show(2) упадёт любой следующий батч потока",
+    "correct": false,
+    "why": "После show идут полные записи, они читают весь батч. Опасен show без них."
+   },
+   {
+    "text": "Для exactly-once нужен режим continuous processing",
+    "correct": false,
+    "why": "В этом режиме foreachBatch вообще не работает."
+   }
+  ],
+  "summary": "Ошибки не глушить, записи в Delta делать идемпотентными, батч со state читать целиком.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/structured-streaming/foreach"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 2,
+  "lesson": "jobsflow",
+  "question": "В Lakeflow Jobs есть задача For each и задачи с условиями Run if. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Вложенная задача берёт элемент через {{input}}",
+    "correct": true,
+    "why": "Поле объекта читают так: {{input.<key>}}."
+   },
+   {
+    "text": "Если все зависимости Excluded, задача тоже Excluded",
+    "correct": true,
+    "why": "Это работает при любом условии Run if и идёт дальше по цепочке."
+   },
+   {
+    "text": "All done ждёт, что все зависимости будут успешны",
+    "correct": false,
+    "why": "All done запускает задачу при любом исходе. Без ошибок требует None failed."
+   },
+   {
+    "text": "For each по умолчанию запускает все итерации сразу",
+    "correct": false,
+    "why": "Concurrency по умолчанию равен 1, итерации идут по одной."
+   }
+  ],
+  "summary": "For each: {{input}} и Concurrency = 1. Excluded передаётся по цепочке.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/jobs/tasks/for-each",
+   "https://docs.databricks.com/aws/en/jobs/run-if"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "udfs",
+  "question": "Команда хранит общие функции в Unity Catalog. Какие утверждения о UDF верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "View с Python UDF упадёт на classic SQL warehouse",
+    "correct": true,
+    "why": "Для Python UDF нужен serverless или pro warehouse либо подходящий кластер."
+   },
+   {
+    "text": "Новая версия среды notebook не меняет среду UDF",
+    "correct": true,
+    "why": "У функции своя environment_version в блоке ENVIRONMENT."
+   },
+   {
+    "text": "Агрегатная функция UDAF живёт только в сессии",
+    "correct": true,
+    "why": "В Unity Catalog регистрируют scalar, batch scalar и UDTF."
+   },
+   {
+    "text": "Python UDF не медленнее встроенных функций Spark",
+    "correct": false,
+    "why": "Встроенные функции и SQL UDF быстрее на больших данных."
+   }
+  ],
+  "summary": "Сначала встроенные функции, потом SQL UDF, потом Python UDF. UDAF в Unity Catalog не хранится.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/udf/",
+   "https://docs.databricks.com/aws/en/udf/unity-catalog"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "state",
+  "question": "Коллега предлагает четыре правки. Какие из них поддерживаются?",
+  "code": null,
+  "options": [
+   {
+    "text": "Сменить shuffle.partitions на auto у потока со старым checkpoint",
+    "correct": false,
+    "why": "Для Structured Streaming это значение нельзя менять между запусками с тем же checkpoint."
+   },
+   {
+    "text": "Ставить coalesce(10) перед записью с optimized writes",
+    "correct": false,
+    "why": "Databricks не советует coalesce и repartition перед такой записью."
+   },
+   {
+    "text": "Вложить For each в другой For each для таблиц и регионов",
+    "correct": false,
+    "why": "For each нельзя сделать вложенной задачей другого For each."
+   },
+   {
+    "text": "Загружать правила EXPECT из файла в пайплайне на SQL",
+    "correct": false,
+    "why": "В SQL такой загрузки нет, её делают в Python."
+   }
+  ],
+  "summary": "Ни одна. Число shuffle-партиций закреплено в checkpoint потока.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/aqe",
+   "https://docs.databricks.com/aws/en/tables/tune-file-size",
+   "https://docs.databricks.com/aws/en/jobs/tasks/for-each",
+   "https://docs.databricks.com/aws/en/ldp/expectation-patterns"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 2,
+  "lesson": "stmv",
+  "question": "Новый проект: batch и инкрементальный ETL, CDC, слои bronze, silver, gold. Кода на dbt нет. Что рекомендует Databricks?",
+  "code": null,
+  "options": [
+   {
+    "text": "Lakeflow pipelines: объявить таблицы и потоки",
+    "correct": true,
+    "why": "Движок сам ведёт зависимости, порядок и инкрементальную обработку."
+   },
+   {
+    "text": "Stored procedures: только они умеют CDC",
+    "correct": false,
+    "why": "Они упаковывают процедурный SQL на warehouse, CDC даёт AUTO CDC."
+   },
+   {
+    "text": "Проект на dbt: иначе jobs не свяжут задачи",
+    "correct": false,
+    "why": "dbt берут, если проект уже есть. Lakeflow Jobs связывает любые задачи."
+   },
+   {
+    "text": "Notebooks с MERGE: pipelines не умеют batch",
+    "correct": false,
+    "why": "Pipelines поддерживают batch, например materialized view."
+   }
+  ],
+  "summary": "Новый ETL начинайте с Lakeflow pipelines. Spark notebooks оставьте для сложной логики.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/data-engineering/choose-etl-approach"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Загрузка данных",
+  "level": 3,
+  "lesson": "autol",
+  "question": "Auto Loader читает JSON, у полей меняются типы и состав. Какие утверждения о схеме верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Без настройки все поля JSON читаются как STRING",
+    "correct": true,
+    "why": "Типы включает cloudFiles.inferColumnTypes = true."
+   },
+   {
+    "text": "При type widening смена int на string идёт в _rescued_data",
+    "correct": true,
+    "why": "Режим addNewColumnsWithTypeWidening расширяет только совместимые типы, например int в long."
+   },
+   {
+    "text": "Для ORC схема определяется так же, как для Parquet",
+    "correct": false,
+    "why": "Определение и смена схемы для ORC не поддерживаются."
+   },
+   {
+    "text": "addNewColumns работает и с жёстко заданной схемой",
+    "correct": false,
+    "why": "С заданной схемой этот режим запрещён. Передайте её через schemaHints."
+   }
+  ],
+  "summary": "JSON, CSV и XML по умолчанию STRING. Несовместимый тип уходит в _rescued_data.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Загрузка данных",
+  "level": 2,
+  "lesson": "kafka",
+  "question": "Команда читает топик Kafka через SQL и PySpark. Какие утверждения верны?",
+  "code": "CREATE OR REFRESH STREAMING TABLE bronze_orders\nAS SELECT * FROM STREAM read_kafka(\n  bootstrapServers => 'broker:9092',\n  subscribe => 'orders');",
+  "options": [
+   {
+    "text": "STREAM read_kafka работает и в streaming table в DBSQL",
+    "correct": true,
+    "why": "Потоковый SQL доступен в Lakeflow pipelines и в streaming tables Databricks SQL."
+   },
+   {
+    "text": "Для периодической загрузки советуют Trigger.AvailableNow",
+    "correct": true,
+    "why": "Он читает всё новое после checkpoint и останавливается."
+   },
+   {
+    "text": "В batch-чтении можно задать конец через endingOffsets",
+    "correct": true,
+    "why": "Эта опция есть только в batch, значение по умолчанию latest."
+   },
+   {
+    "text": "В потоке нельзя задать startingOffsets со значением latest",
+    "correct": false,
+    "why": "Можно. Опция действует только при первом запуске, дальше решает checkpoint."
+   }
+  ],
+  "summary": "AvailableNow это инкрементальный batch. startingOffsets важен только для нового checkpoint.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/connect/streaming/kafka",
+   "https://docs.databricks.com/aws/en/sql/language-manual/functions/read_kafka"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 2,
+  "lesson": "expect",
+  "question": "Десятки таблиц должны использовать общие правила качества. Аналитики меняют правила без правки пайплайна. Что подходит?",
+  "code": "@dp.table\n@dp.expect_all_or_drop(get_rules(\"validity\"))\ndef silver_markets():\n    return spark.read.table(\"bronze_markets\")",
+  "options": [
+   {
+    "text": "Таблица правил с тегами, get_rules вернёт словарь",
+    "correct": true,
+    "why": "Словарь вида имя и условие принимают декораторы expect_all."
+   },
+   {
+    "text": "Общая группа правил в SQL через один CONSTRAINT",
+    "correct": false,
+    "why": "Группировать правила умеет только Python, в SQL каждое пишут отдельно."
+   },
+   {
+    "text": "Словарь правил в @dp.expect вместо expect_all",
+    "correct": false,
+    "why": "@dp.expect принимает одно имя и одно условие."
+   },
+   {
+    "text": "Одно правило expect_or_fail на последней таблице",
+    "correct": false,
+    "why": "Остановит обновление, но не даст общих правил для других таблиц."
+   }
+  ],
+  "summary": "Правила храните в Delta-таблице или модуле Python и применяйте через expect_all.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/expectation-patterns",
+   "https://docs.databricks.com/aws/en/ldp/expectations"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 3,
+  "lesson": "ice",
+  "question": "Команда переходит на managed-таблицы Iceberg v3. Какие утверждения верны?",
+  "code": "CREATE OR REPLACE TABLE prod.core.events (id BIGINT, payload VARIANT)\nUSING iceberg\nTBLPROPERTIES ('format-version' = 3);",
+  "options": [
+   {
+    "text": "Нужны Unity Catalog и Databricks Runtime 18 LTS или новее",
+    "correct": true,
+    "why": "Это требования для возможностей v3 в managed-таблицах."
+   },
+   {
+    "text": "В v3 появились deletion vectors, VARIANT и row lineage",
+    "correct": true,
+    "why": "Ещё добавлены GEOMETRY, GEOGRAPHY и write defaults."
+   },
+   {
+    "text": "Для Delta с чтением как v3 хватит delta.minReaderVersion = 3",
+    "correct": false,
+    "why": "Нужны universalFormat.enabledFormats = iceberg и enableIcebergCompatV3 = true."
+   },
+   {
+    "text": "Managed Iceberg v2 поддерживает те же deletion vectors",
+    "correct": false,
+    "why": "В v2 нет ни deletion vectors, ни row tracking, ни VARIANT."
+   }
+  ],
+  "summary": "Iceberg v3 даёт deletion vectors, VARIANT и row lineage. Нужен Runtime 18 LTS.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/iceberg/iceberg-v3",
+   "https://docs.databricks.com/aws/en/optimizations/predictive-optimization"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 2,
+  "lesson": "cdf",
+  "question": "Старый пайплайн использует APPLY CHANGES. Какие утверждения об AUTO CDC верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Синтаксис тот же, старый API пока работает",
+    "correct": true,
+    "why": "Databricks рекомендует перейти на AUTO CDC."
+   },
+   {
+    "text": "Цель бывает SCD Type 1, Type 2 и bitemporal",
+    "correct": true,
+    "why": "Bitemporal есть только у AUTO CDC, но не у FROM SNAPSHOT."
+   },
+   {
+    "text": "Изменение может обновить только часть колонок",
+    "correct": true,
+    "why": "Это partial updates."
+   },
+   {
+    "text": "Первую загрузку делают отдельным потоком once",
+    "correct": true,
+    "why": "После неё обычный поток продолжает читать изменения."
+   }
+  ],
+  "summary": "Все верны. AUTO CDC заменяет APPLY CHANGES с тем же синтаксисом.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/cdc"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Мониторинг и алерты",
+  "level": 2,
+  "lesson": "sysmon",
+  "question": "Нужны уведомления: рост цены serverless, сбой качества данных, падение KPI из metric view. Что верно?",
+  "code": null,
+  "options": [
+   {
+    "text": "Подойдут SQL alerts с запросами по расписанию",
+    "correct": true,
+    "why": "Они читают system tables, metric views и результаты мониторов качества."
+   },
+   {
+    "text": "Нужны legacy alerts: новые не видят metric views",
+    "correct": false,
+    "why": "Новые alerts читают metric view по полному имени."
+   },
+   {
+    "text": "SQL alerts ловят падение notebook, но не порог",
+    "correct": false,
+    "why": "Alert как раз сравнивает результат запроса с условием."
+   },
+   {
+    "text": "Профили качества сначала выгружают во внешнюю БД",
+    "correct": false,
+    "why": "Alert читает результаты мониторов прямо в Unity Catalog."
+   }
+  ],
+  "summary": "SQL alert это запрос, расписание и условие. Источник: любая таблица или metric view.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/sql/user/alerts/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "cache",
+  "question": "Кластер с autoscaling много раз читает одни и те же таблицы. Какие утверждения о disk cache и Spark cache верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Disk cache сам копирует файл на диск при первом чтении",
+    "correct": true,
+    "why": "Включён по умолчанию на worker с подходящими SSD."
+   },
+   {
+    "text": "Уход worker при autoscaling стирает его часть Spark cache",
+    "correct": true,
+    "why": "Spark заново читает потерянные партиции из источника."
+   },
+   {
+    "text": "Отключение disk cache сразу удаляет файлы с дисков",
+    "correct": false,
+    "why": "Файлы остаются, но запросы их не читают и новые не добавляют."
+   },
+   {
+    "text": "Disk cache работает с Delta, но не с обычным Parquet",
+    "correct": false,
+    "why": "Кэшируются любые файлы Parquet. Это функция Databricks, а не часть Delta."
+   }
+  ],
+  "summary": "Для повторного чтения файлов берите disk cache. CACHE SELECT в Runtime 14.2 и новее игнорируется.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/disk-cache"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "joins",
+  "question": "Инженер проверяет Adaptive Query Execution в плане большого join. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "AQE может сменить sort merge join на broadcast join",
+    "correct": true,
+    "why": "Порог на ходу по умолчанию 30 MB, размер берут из статистики после shuffle."
+   },
+   {
+    "text": "AQE склеивает мелкие партиции после shuffle",
+    "correct": true,
+    "why": "Меньше мелких задач, меньше накладных расходов."
+   },
+   {
+    "text": "AQE находит пустые части запроса и убирает их",
+    "correct": true,
+    "why": "В плане на их месте появляется LocalTableScan."
+   },
+   {
+    "text": "AQE исправляет skew и в broadcast join, и в groupBy",
+    "correct": false,
+    "why": "Только в sort merge join и shuffle hash join."
+   }
+  ],
+  "summary": "AQE меняет план по реальной статистике. Skew он лечит только в join с shuffle.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/aqe"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "joins",
+  "question": "Stage идёт 40 минут. Длительность задач: 75-й перцентиль 25 секунд, Max 38 минут. Виден Spill (Disk). Какие выводы верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Это skew: Max намного больше 75-го перцентиля",
+    "correct": true,
+    "why": "Признак в Spark UI: Max выше 75-го перцентиля на 50% и больше."
+   },
+   {
+    "text": "Spill значит, что не хватило execution memory",
+    "correct": true,
+    "why": "Помогают shuffle.partitions = auto, меньше данных в памяти или больше памяти."
+   },
+   {
+    "text": "Spill значит, что закончилась память на driver",
+    "correct": false,
+    "why": "Spill идёт на executors при shuffle, join, sort и агрегации."
+   },
+   {
+    "text": "Нужен hint BROADCAST: там AQE делит перекос",
+    "correct": false,
+    "why": "В broadcast join AQE перекос не обрабатывает."
+   }
+  ],
+  "summary": "Сначала проверьте spill, потом skew. От skew помогают AQE, salting и liquid clustering.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page",
+   "https://docs.databricks.com/aws/en/optimizations/aqe"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "po",
+  "question": "Инженер настраивает статистику и размер файлов большой Delta-таблицы. Какие ожидания верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "ANALYZE ... PARTITION обновит одну партицию Delta",
+    "correct": false,
+    "why": "Для Delta-таблиц PARTITION в ANALYZE не поддерживается."
+   },
+   {
+    "text": "COMPUTE DELTA STATISTICS обновит и статистику оптимизатора",
+    "correct": false,
+    "why": "Обновится только статистика для data skipping. Для оптимизатора нужен COMPUTE STATISTICS."
+   },
+   {
+    "text": "autoCompact = true сожмёт файлы в фоне на serverless",
+    "correct": false,
+    "why": "Он работает синхронно на кластере записи. На serverless работает predictive optimization."
+   },
+   {
+    "text": "autoCompact = auto всегда делает файлы по 128 MB",
+    "correct": false,
+    "why": "Ровно 128 MB задаёт true. Значение auto подбирает размер само."
+   }
+  ],
+  "summary": "Ни одно. COMPUTE DELTA STATISTICS и COMPUTE STATISTICS это две разные команды.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-analyze-compute-statistics",
+   "https://docs.databricks.com/aws/en/tables/tune-file-size"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Безопасность",
+  "level": 2,
+  "lesson": "abac",
+  "question": "Зарплату в одной таблице должна видеть только группа hr_analysts. Какие утверждения о row filter и column mask верны?",
+  "code": "CREATE FUNCTION prod.hr.mask_salary(salary DOUBLE)\nRETURN CASE WHEN is_account_group_member('hr_analysts')\n  THEN salary ELSE NULL END;\n\nALTER TABLE prod.hr.employees\nALTER COLUMN salary SET MASK prod.hr.mask_salary;",
+  "options": [
+   {
+    "text": "Маска может принимать и другие колонки таблицы",
+    "correct": true,
+    "why": "Например, регион. Тип результата должен приводиться к типу колонки."
+   },
+   {
+    "text": "Для многих таблиц вместо масок советуют ABAC",
+    "correct": true,
+    "why": "Политика на каталоге или схеме действует по тегам."
+   },
+   {
+    "text": "На одну колонку можно поставить несколько масок",
+    "correct": false,
+    "why": "У колонки может быть только одна маска."
+   },
+   {
+    "text": "Row filter удаляет скрытые строки из файлов",
+    "correct": false,
+    "why": "Фильтр работает во время запроса, файлы не меняются."
+   }
+  ],
+  "summary": "Маска и фильтр работают при чтении. Одна таблица: SET MASK. Много таблиц: ABAC.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Governance",
+  "level": 3,
+  "lesson": "grants",
+  "question": "Аудитор проверяет права на таблицу prod.finance.ledger. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Выдать права может и владелец её схемы или каталога",
+    "correct": true,
+    "why": "Ещё могут владелец таблицы, пользователь с MANAGE и metastore admin."
+   },
+   {
+    "text": "С MANAGE все права видно через SHOW GRANTS",
+    "correct": true,
+    "why": "INFORMATION_SCHEMA пока показывает ему только его собственные права."
+   },
+   {
+    "text": "Свои права на таблицу пользователь видит всегда",
+    "correct": true,
+    "why": "Чужие видят владельцы, metastore admin и те, у кого MANAGE или READ METADATA."
+   },
+   {
+    "text": "Новый пользователь сразу читает все таблицы",
+    "correct": false,
+    "why": "Доступа к данным metastore по умолчанию нет."
+   }
+  ],
+  "summary": "Права выдают владелец, владелец родителя, MANAGE и metastore admin.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Отладка и деплой",
+  "level": 2,
+  "lesson": "tests",
+  "question": "В проекте bundle есть тесты PySpark. Как увидеть их все на панели Tests в workspace?",
+  "code": null,
+  "options": [
+   {
+    "text": "Назвать файлы test_*.py, подключить кластер",
+    "correct": true,
+    "why": "Подходит и имя *_test.py. В bundle, пайплайне и Git folder поиск идёт по всей папке."
+   },
+   {
+    "text": "Назвать файлы spec_*.py, добавить __init__",
+    "correct": false,
+    "why": "Такое имя не распознаётся, а класс Test* с __init__ пропускается."
+   },
+   {
+    "text": "Положить тесты в обычную папку workspace",
+    "correct": false,
+    "why": "Там поиск видит только текущий открытый файл."
+   },
+   {
+    "text": "Переписать тесты на SQL, Python не виден",
+    "correct": false,
+    "why": "Панель ищет как раз тесты Python по правилам pytest."
+   }
+  ],
+  "summary": "Имена как в pytest. Поиск по всей папке: bundle, пайплайн или Git folder с кластером.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/files/python-unit-tests"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Отладка и деплой",
+  "level": 3,
+  "lesson": "bundle",
+  "question": "В databricks.yml заданы targets dev и prod с разными mode. Какие утверждения верны?",
+  "code": "targets:\n  dev:\n    mode: development\n  prod:\n    mode: production\n    git:\n      branch: main",
+  "options": [
+   {
+    "text": "В production deploy проверяет текущую ветку Git",
+    "correct": true,
+    "why": "Ветка должна совпасть с git.branch, обойти проверку можно через --force."
+   },
+   {
+    "text": "Настройка ресурса сильнее, чем presets и mode",
+    "correct": true,
+    "why": "Порядок: ресурс, затем presets, затем mode."
+   },
+   {
+    "text": "В development все расписания сразу включены",
+    "correct": false,
+    "why": "Наоборот: расписания и triggers ставятся на паузу."
+   },
+   {
+    "text": "Без databricks.yml CLI соберёт другие YAML",
+    "correct": false,
+    "why": "В корне нужен ровно один databricks.yml, остальные подключает include."
+   }
+  ],
+  "summary": "development: пауза расписаний и префикс dev. production: проверки ветки и pipelines.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes",
+   "https://docs.databricks.com/aws/en/dev-tools/bundles/settings"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 2,
+  "lesson": "layout",
+  "question": "Команда решает, как управлять размером файлов в таблицах Unity Catalog. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "У managed-таблиц размер файлов подбирается сам",
+    "correct": true,
+    "why": "Ручная настройка нужна для external-таблиц и старых нагрузок."
+   },
+   {
+    "text": "Таблице больше 1 TB мало одного auto compaction",
+    "correct": true,
+    "why": "Нужен OPTIMIZE по расписанию или predictive optimization."
+   },
+   {
+    "text": "Auto compaction видна в истории с полем auto = true",
+    "correct": true,
+    "why": "Это операция OPTIMIZE, у ручного запуска поле auto = false."
+   },
+   {
+    "text": "Optimized writes могут замедлить саму запись",
+    "correct": true,
+    "why": "Данные проходят shuffle перед записью. Больше всего пользы в партиционированных таблицах."
+   }
+  ],
+  "summary": "Все верны. Auto compaction и optimized writes не заменяют OPTIMIZE.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/tables/tune-file-size"
+  ],
+  "verified": true
+ }
+]

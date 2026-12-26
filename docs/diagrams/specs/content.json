@@ -1,0 +1,254 @@
+{
+ "name": "content",
+ "aria": "A lesson or question goes from documentation and research through a fact check to the app and the database",
+ "width": 1240,
+ "height": 372,
+ "lanes": [
+  {
+   "label": "Write and check",
+   "x": 8,
+   "y": 14,
+   "w": 1224,
+   "h": 166,
+   "color": "bronze"
+  },
+  {
+   "label": "Publish",
+   "x": 8,
+   "y": 196,
+   "w": 1224,
+   "h": 162,
+   "color": "gold"
+  }
+ ],
+ "labels": [],
+ "frames": [],
+ "nodes": [
+  {
+   "id": "docs",
+   "x": 24,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "Official docs",
+   "subtitle": "docs.databricks.com",
+   "color": "bronze",
+   "href": "blob/main/docs/content-guide.md"
+  },
+  {
+   "id": "res",
+   "x": 24,
+   "y": 116,
+   "w": 170,
+   "h": 50,
+   "title": "Research JSON",
+   "subtitle": "format in example.json",
+   "color": "bronze",
+   "href": "blob/main/research/example.json"
+  },
+  {
+   "id": "draft",
+   "x": 228,
+   "y": 81,
+   "w": 170,
+   "h": 50,
+   "title": "Draft",
+   "subtitle": "verified: false",
+   "color": "bronze",
+   "href": "blob/main/docs/content-guide.md"
+  },
+  {
+   "id": "fact",
+   "x": 432,
+   "y": 81,
+   "w": 170,
+   "h": 50,
+   "title": "Fact check",
+   "subtitle": "open the page, add link",
+   "color": "gov",
+   "href": "blob/main/docs/content-guide.md"
+  },
+  {
+   "id": "fix",
+   "x": 636,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "Correction lists",
+   "subtitle": "old claim, fix, source",
+   "color": "gov",
+   "href": "blob/main/research/question-corrections.md"
+  },
+  {
+   "id": "fixq",
+   "x": 636,
+   "y": 116,
+   "w": 170,
+   "h": 50,
+   "title": "verified: true",
+   "subtitle": "with an official link",
+   "color": "gov",
+   "href": "blob/main/research/questions-3.json"
+  },
+  {
+   "id": "imp",
+   "x": 840,
+   "y": 116,
+   "w": 170,
+   "h": 50,
+   "title": "import_questions.py",
+   "subtitle": "rejects unverified",
+   "color": "ci",
+   "href": "blob/main/tools/import_questions.py"
+  },
+  {
+   "id": "app",
+   "x": 1044,
+   "y": 81,
+   "w": 170,
+   "h": 50,
+   "title": "app/ data files",
+   "subtitle": "exam3.js, lessons",
+   "color": "gold",
+   "href": "tree/main/app"
+  },
+  {
+   "id": "stamp",
+   "x": 1044,
+   "y": 242,
+   "w": 170,
+   "h": 50,
+   "title": "stamp_version.mjs",
+   "subtitle": "new offline version",
+   "color": "ci",
+   "href": "blob/main/tools/stamp_version.mjs"
+  },
+  {
+   "id": "check",
+   "x": 840,
+   "y": 242,
+   "w": 170,
+   "h": 50,
+   "title": "check_content.mjs",
+   "subtitle": "0 errors to pass",
+   "color": "ci",
+   "href": "blob/main/tools/check_content.mjs"
+  },
+  {
+   "id": "live",
+   "x": 636,
+   "y": 228,
+   "w": 170,
+   "h": 50,
+   "title": "Trainer app",
+   "subtitle": "lesson and practice",
+   "color": "gold",
+   "href": "blob/main/app/index.html"
+  },
+  {
+   "id": "exp",
+   "x": 636,
+   "y": 292,
+   "w": 170,
+   "h": 50,
+   "title": "export_content.mjs",
+   "subtitle": "same content as JSON",
+   "color": "az",
+   "href": "blob/main/tools/export_content.mjs"
+  },
+  {
+   "id": "kb",
+   "x": 432,
+   "y": 292,
+   "w": 170,
+   "h": 50,
+   "title": "kb build",
+   "subtitle": "chunks with trust level",
+   "color": "az",
+   "href": "blob/main/kb/build.py"
+  },
+  {
+   "id": "db",
+   "x": 228,
+   "y": 292,
+   "w": 170,
+   "h": 50,
+   "title": "interview.db",
+   "subtitle": "used by the agent",
+   "color": "silver",
+   "href": "blob/main/docs/knowledge-base.md"
+  }
+ ],
+ "edges": [
+  {
+   "from": "docs",
+   "to": "draft",
+   "kind": "default"
+  },
+  {
+   "from": "res",
+   "to": "draft",
+   "kind": "default"
+  },
+  {
+   "from": "draft",
+   "to": "fact",
+   "kind": "default"
+  },
+  {
+   "from": "fact",
+   "to": "fix",
+   "kind": "gov"
+  },
+  {
+   "from": "fact",
+   "to": "fixq",
+   "kind": "gov"
+  },
+  {
+   "from": "fix",
+   "to": "app",
+   "kind": "default"
+  },
+  {
+   "from": "fixq",
+   "to": "imp",
+   "kind": "ci"
+  },
+  {
+   "from": "imp",
+   "to": "app",
+   "kind": "default"
+  },
+  {
+   "from": "app",
+   "to": "stamp",
+   "kind": "ci"
+  },
+  {
+   "from": "stamp",
+   "to": "check",
+   "kind": "ci"
+  },
+  {
+   "from": "check",
+   "to": "live",
+   "kind": "default"
+  },
+  {
+   "from": "check",
+   "to": "exp",
+   "kind": "az"
+  },
+  {
+   "from": "exp",
+   "to": "kb",
+   "kind": "az"
+  },
+  {
+   "from": "kb",
+   "to": "db",
+   "kind": "az"
+  }
+ ]
+}

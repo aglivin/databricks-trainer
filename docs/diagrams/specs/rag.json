@@ -1,0 +1,238 @@
+{
+ "name": "rag",
+ "aria": "A question goes through semantic search to ranked passages, an answer with sources and a logged rating",
+ "width": 1240,
+ "height": 440,
+ "lanes": [
+  {
+   "label": "Retrieval",
+   "x": 8,
+   "y": 14,
+   "w": 1224,
+   "h": 180,
+   "color": "az"
+  },
+  {
+   "label": "Agent",
+   "x": 8,
+   "y": 210,
+   "w": 1224,
+   "h": 216,
+   "color": "orch"
+  }
+ ],
+ "labels": [],
+ "frames": [],
+ "nodes": [
+  {
+   "id": "q",
+   "x": 24,
+   "y": 84,
+   "w": 170,
+   "h": 50,
+   "title": "Question",
+   "subtitle": "RU, EN or DE",
+   "color": "rt",
+   "href": "blob/main/docs/agent.md"
+  },
+  {
+   "id": "fts",
+   "x": 228,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "Keyword search",
+   "subtitle": "optional, exact terms",
+   "color": "az",
+   "href": "blob/main/kb/search.py"
+  },
+  {
+   "id": "vec",
+   "x": 228,
+   "y": 122,
+   "w": 170,
+   "h": 50,
+   "title": "Vector search",
+   "subtitle": "default, by meaning",
+   "color": "az",
+   "href": "blob/main/kb/embedding.py"
+  },
+  {
+   "id": "fuse",
+   "x": 432,
+   "y": 84,
+   "w": 170,
+   "h": 50,
+   "title": "Rank fusion",
+   "subtitle": "hybrid mode only",
+   "color": "az",
+   "href": "blob/main/kb/search.py"
+  },
+  {
+   "id": "pass",
+   "x": 636,
+   "y": 84,
+   "w": 170,
+   "h": 50,
+   "title": "Passages",
+   "subtitle": "text, title, url, trust",
+   "color": "silver",
+   "href": "blob/main/docs/knowledge-base.md"
+  },
+  {
+   "id": "trust",
+   "x": 840,
+   "y": 84,
+   "w": 170,
+   "h": 50,
+   "title": "Trust level",
+   "subtitle": "stays with the text",
+   "color": "gov",
+   "href": "blob/main/docs/knowledge-base.md"
+  },
+  {
+   "id": "tools",
+   "x": 1044,
+   "y": 84,
+   "w": 170,
+   "h": 50,
+   "title": "MCP tools",
+   "subtitle": "6 read, 1 writes",
+   "color": "orch",
+   "href": "blob/main/kb/server.py"
+  },
+  {
+   "id": "rules",
+   "x": 1044,
+   "y": 252,
+   "w": 170,
+   "h": 50,
+   "title": "interview-coach",
+   "subtitle": "answer only from passages",
+   "color": "orch",
+   "href": "blob/main/.claude/skills/interview-coach/SKILL.md"
+  },
+  {
+   "id": "ans",
+   "x": 636,
+   "y": 252,
+   "w": 170,
+   "h": 50,
+   "title": "Answer",
+   "subtitle": "title and url per claim",
+   "color": "gold",
+   "href": "blob/main/docs/agent.md"
+  },
+  {
+   "id": "none",
+   "x": 636,
+   "y": 346,
+   "w": 170,
+   "h": 50,
+   "title": "Nothing found",
+   "subtitle": "the agent says so",
+   "color": "gold",
+   "href": "blob/main/docs/agent.md"
+  },
+  {
+   "id": "score",
+   "x": 228,
+   "y": 252,
+   "w": 170,
+   "h": 50,
+   "title": "Score",
+   "subtitle": "correct, missing, wrong",
+   "color": "rt",
+   "href": "blob/main/docs/agent.md"
+  },
+  {
+   "id": "answers",
+   "x": 24,
+   "y": 252,
+   "w": 170,
+   "h": 50,
+   "title": "answers table",
+   "subtitle": "know, unsure, dont_know",
+   "color": "rt",
+   "href": "blob/main/kb/store.py"
+  },
+  {
+   "id": "drill",
+   "x": 24,
+   "y": 346,
+   "w": 170,
+   "h": 50,
+   "title": "Next question",
+   "subtitle": "weak answers first",
+   "color": "rt",
+   "href": "blob/main/kb/practice.py"
+  }
+ ],
+ "edges": [
+  {
+   "from": "q",
+   "to": "fts",
+   "kind": "az"
+  },
+  {
+   "from": "q",
+   "to": "vec",
+   "kind": "az"
+  },
+  {
+   "from": "fts",
+   "to": "fuse",
+   "kind": "az"
+  },
+  {
+   "from": "vec",
+   "to": "fuse",
+   "kind": "az"
+  },
+  {
+   "from": "fuse",
+   "to": "pass",
+   "kind": "az"
+  },
+  {
+   "from": "pass",
+   "to": "trust",
+   "kind": "gov"
+  },
+  {
+   "from": "trust",
+   "to": "tools",
+   "kind": "gov"
+  },
+  {
+   "from": "tools",
+   "to": "rules",
+   "kind": "tf"
+  },
+  {
+   "from": "rules",
+   "to": "ans",
+   "kind": "default"
+  },
+  {
+   "from": "rules",
+   "to": "none",
+   "kind": "default"
+  },
+  {
+   "from": "ans",
+   "to": "score",
+   "kind": "rt"
+  },
+  {
+   "from": "score",
+   "to": "answers",
+   "kind": "rt"
+  },
+  {
+   "from": "answers",
+   "to": "drill",
+   "kind": "rt"
+  }
+ ]
+}

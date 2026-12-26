@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<script src="js/boot.js"></script>
+<title>Databricks Trainer</title>
+<meta name="description" content="Databricks: уроки со схемами, вопросы интервью, экзамены, архитектуры и маршрут по сертификатам. RU, EN, DE.">
+<meta name="theme-color" content="#f3ecdf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191a18" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="css/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script defer src="lessons.js"></script>
+<script defer src="new.js"></script>
+<script defer src="lessons-data.js"></script>
+<script defer src="lessons-genai.js"></script>
+<script defer src="lessons-ml.js"></script>
+<script defer src="exam.js"></script>
+<script defer src="exam2.js"></script>
+<script defer src="exam3.js"></script>
+<script defer src="hard.js"></script>
+<script defer src="map.js"></script>
+<script defer src="interview.js"></script>
+<script defer src="certs.js"></script>
+<script defer src="blueprints.js"></script>
+<script defer src="videos.js"></script>
+<script defer src="js/base-questions.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/questions.js"></script>
+<script defer src="js/scene.js"></script>
+<script defer src="js/learn.js"></script>
+<script defer src="js/interview.js"></script>
+<script defer src="js/mock.js"></script>
+<script defer src="js/practice.js"></script>
+<script defer src="js/blueprints.js"></script>
+<script defer src="js/certs.js"></script>
+<script defer src="js/sheets.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+<button id="skip" type="button"></button>
+<header class="topbar">
+<button id="menu" class="iconbtn" type="button"></button>
+<a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="28" height="28"><span>Databricks <mark>Trainer</mark></span></a>
+<nav id="nav"></nav>
+<button id="opensearch" type="button"></button>
+<div id="langs" class="seg" role="group"></div>
+<button id="theme" class="iconbtn" type="button"></button>
+<button id="opensettings" class="iconbtn" type="button"></button>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="drawer" closedby="any"></dialog>
+<dialog id="search" closedby="any"></dialog>
+<dialog id="settings" closedby="any" aria-labelledby="settingstitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>JavaScript</noscript>
+</body>
+</html>

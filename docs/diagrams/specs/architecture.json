@@ -1,0 +1,372 @@
+{
+ "name": "architecture",
+ "aria": "Sources are built into one SQLite file, searched through an MCP server and used by the interview agent; the app reads the same content",
+ "width": 1240,
+ "height": 606,
+ "lanes": [
+  {
+   "label": "Trainer app",
+   "x": 8,
+   "y": 14,
+   "w": 1224,
+   "h": 104,
+   "color": "gold"
+  },
+  {
+   "label": "",
+   "x": 8,
+   "y": 134,
+   "w": 1224,
+   "h": 340,
+   "color": "az"
+  },
+  {
+   "label": "Checks",
+   "x": 8,
+   "y": 490,
+   "w": 1224,
+   "h": 102,
+   "color": "ci"
+  }
+ ],
+ "labels": [
+  {
+   "x": 240,
+   "y": 150,
+   "text": "Knowledge base and agent"
+  }
+ ],
+ "frames": [],
+ "nodes": [
+  {
+   "id": "content",
+   "x": 24,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "app/ data files",
+   "subtitle": "lessons, questions, cases",
+   "color": "gold",
+   "href": "tree/main/app"
+  },
+  {
+   "id": "ui",
+   "x": 432,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "Trainer app",
+   "subtitle": "HTML, CSS, JS, 3 languages",
+   "color": "gold",
+   "href": "blob/main/app/index.html"
+  },
+  {
+   "id": "sw",
+   "x": 840,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "sw.js",
+   "subtitle": "works without network",
+   "color": "gold",
+   "href": "blob/main/app/sw.js"
+  },
+  {
+   "id": "export",
+   "x": 24,
+   "y": 180,
+   "w": 170,
+   "h": 50,
+   "title": "export_content.mjs",
+   "subtitle": "app content as JSON",
+   "color": "bronze",
+   "href": "blob/main/tools/export_content.mjs"
+  },
+  {
+   "id": "research",
+   "x": 24,
+   "y": 252,
+   "w": 170,
+   "h": 50,
+   "title": "research/",
+   "subtitle": "reports and corrections",
+   "color": "bronze",
+   "href": "tree/main/research"
+  },
+  {
+   "id": "local",
+   "x": 24,
+   "y": 324,
+   "w": 170,
+   "h": 50,
+   "title": "Local sources",
+   "subtitle": "transcripts, PDFs, notes",
+   "color": "gov",
+   "href": "blob/main/sources.example.toml"
+  },
+  {
+   "id": "mine",
+   "x": 24,
+   "y": 396,
+   "w": 170,
+   "h": 50,
+   "title": "my/",
+   "subtitle": "own stories, not in git",
+   "color": "gov",
+   "href": "blob/main/my/README.md"
+  },
+  {
+   "id": "build",
+   "x": 228,
+   "y": 288,
+   "w": 170,
+   "h": 50,
+   "title": "kb build",
+   "subtitle": "split, embed, index",
+   "color": "az",
+   "href": "blob/main/kb/build.py"
+  },
+  {
+   "id": "db",
+   "x": 432,
+   "y": 288,
+   "w": 170,
+   "h": 64,
+   "title": "interview.db",
+   "subtitle": "SQLite, FTS5, vectors",
+   "color": "silver",
+   "href": "blob/main/docs/knowledge-base.md"
+  },
+  {
+   "id": "search",
+   "x": 636,
+   "y": 288,
+   "w": 170,
+   "h": 50,
+   "title": "Search",
+   "subtitle": "by meaning or keyword",
+   "color": "az",
+   "href": "blob/main/kb/search.py"
+  },
+  {
+   "id": "mcp",
+   "x": 840,
+   "y": 288,
+   "w": 170,
+   "h": 50,
+   "title": "kb-mcp",
+   "subtitle": "MCP server over stdio",
+   "color": "orch",
+   "href": "blob/main/kb/server.py"
+  },
+  {
+   "id": "conf",
+   "x": 840,
+   "y": 192,
+   "w": 170,
+   "h": 50,
+   "title": ".mcp.json",
+   "subtitle": "registers the server",
+   "color": "orch",
+   "href": "blob/main/.mcp.json"
+  },
+  {
+   "id": "skill",
+   "x": 1044,
+   "y": 192,
+   "w": 170,
+   "h": 50,
+   "title": "interview-coach",
+   "subtitle": "rules: ask, mock, drill",
+   "color": "orch",
+   "href": "blob/main/.claude/skills/interview-coach/SKILL.md"
+  },
+  {
+   "id": "agent",
+   "x": 1044,
+   "y": 288,
+   "w": 170,
+   "h": 50,
+   "title": "Claude Code",
+   "subtitle": "answers with sources",
+   "color": "orch",
+   "href": "blob/main/docs/agent.md"
+  },
+  {
+   "id": "log",
+   "x": 840,
+   "y": 396,
+   "w": 170,
+   "h": 50,
+   "title": "log_answer",
+   "subtitle": "rating of each answer",
+   "color": "rt",
+   "href": "blob/main/kb/practice.py"
+  },
+  {
+   "id": "eval",
+   "x": 24,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "kb eval",
+   "subtitle": "hit@5 and MRR, by hand",
+   "color": "ci",
+   "href": "blob/main/eval/questions.json"
+  },
+  {
+   "id": "check",
+   "x": 228,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "check_content.mjs",
+   "subtitle": "data, links, languages",
+   "color": "ci",
+   "href": "blob/main/tools/check_content.mjs"
+  },
+  {
+   "id": "imp",
+   "x": 432,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "import_questions.py",
+   "subtitle": "format and sources",
+   "color": "ci",
+   "href": "blob/main/tools/import_questions.py"
+  },
+  {
+   "id": "tests",
+   "x": 636,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "tests/",
+   "subtitle": "build, search, server",
+   "color": "ci",
+   "href": "tree/main/tests"
+  },
+  {
+   "id": "tdocs",
+   "x": 840,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "test_docs.py",
+   "subtitle": "links and diagrams",
+   "color": "ci",
+   "href": "blob/main/tests/test_docs.py"
+  },
+  {
+   "id": "ci",
+   "x": 1044,
+   "y": 522,
+   "w": 170,
+   "h": 50,
+   "title": "ci.yml",
+   "subtitle": "pull request and main",
+   "color": "ci",
+   "href": "blob/main/.github/workflows/ci.yml"
+  }
+ ],
+ "edges": [
+  {
+   "from": "content",
+   "to": "ui",
+   "kind": "default"
+  },
+  {
+   "from": "ui",
+   "to": "sw",
+   "kind": "default"
+  },
+  {
+   "from": "content",
+   "to": "export",
+   "kind": "default"
+  },
+  {
+   "from": "export",
+   "to": "build",
+   "kind": "default"
+  },
+  {
+   "from": "research",
+   "to": "build",
+   "kind": "default"
+  },
+  {
+   "from": "local",
+   "to": "build",
+   "kind": "gov"
+  },
+  {
+   "from": "mine",
+   "to": "build",
+   "kind": "gov"
+  },
+  {
+   "from": "build",
+   "to": "db",
+   "kind": "az"
+  },
+  {
+   "from": "db",
+   "to": "search",
+   "kind": "az"
+  },
+  {
+   "from": "search",
+   "to": "mcp",
+   "kind": "az"
+  },
+  {
+   "from": "conf",
+   "to": "mcp",
+   "kind": "tf"
+  },
+  {
+   "from": "skill",
+   "to": "agent",
+   "kind": "tf"
+  },
+  {
+   "from": "mcp",
+   "to": "agent",
+   "kind": "tf"
+  },
+  {
+   "from": "agent",
+   "to": "log",
+   "kind": "rt",
+   "sides": "br"
+  },
+  {
+   "from": "log",
+   "to": "db",
+   "kind": "rt",
+   "sides": "lb"
+  },
+  {
+   "from": "check",
+   "to": "imp",
+   "kind": "ci"
+  },
+  {
+   "from": "imp",
+   "to": "tests",
+   "kind": "ci"
+  },
+  {
+   "from": "tests",
+   "to": "tdocs",
+   "kind": "ci"
+  },
+  {
+   "from": "tdocs",
+   "to": "ci",
+   "kind": "ci"
+  }
+ ]
+}

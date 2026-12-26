@@ -1,0 +1,35 @@
+[[source]]
+name = "transcript"
+loader = "transcript"
+trust = "third_party"
+lang = "en"
+paths = ["~/notes/videos/*/transcript.md"]
+
+[[source]]
+name = "pdf"
+loader = "pdf"
+trust = "third_party"
+lang = "en"
+paths = ["~/Documents/cheat-sheet.pdf"]
+
+[[source]]
+name = "notes"
+loader = "markdown"
+trust = "personal"
+lang = "en"
+paths = ["~/notes/interview/*.md"]
+
+[[source]]
+name = "cards"
+loader = "cards"
+trust = "personal"
+lang = "en"
+paths = ["~/notes/interview/cards.json"]
+
+[[source]]
+name = "progress"
+loader = "progress"
+trust = "personal"
+lang = "ru"
+optional = true
+paths = ["~/Downloads/databricks-trainer-*.json"]

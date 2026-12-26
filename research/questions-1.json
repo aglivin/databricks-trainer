@@ -1,0 +1,660 @@
+[
+ {
+  "topic": "Код: Python и SQL",
+  "level": 2,
+  "lesson": "stmv",
+  "question": "Нужна gold-таблица: выручка по дням и регионам. В источник приходят поздние заказы и правки прошлых дней. Дашборд обновляется раз в 4 часа. Что выбрать?",
+  "code": null,
+  "options": [
+   {
+    "text": "Materialized view с GROUP BY по дню и региону",
+    "correct": true,
+    "why": "Результат всегда верен на момент обновления, даже если данные пришли поздно или не по порядку."
+   },
+   {
+    "text": "Streaming table с GROUP BY по дню и региону",
+    "correct": false,
+    "why": "Рассчитана на append-only источник: каждую строку обрабатывает один раз и правки прошлых дней не пересчитает."
+   },
+   {
+    "text": "Обычный view внутри пайплайна для дашборда",
+    "correct": false,
+    "why": "Не материализуется и доступен только внутри своего пайплайна, дашборд его не увидит."
+   },
+   {
+    "text": "Streaming table и свой MERGE: в MV нет агрегатов",
+    "correct": false,
+    "why": "Materialized view поддерживает агрегаты, свой код здесь не нужен."
+   }
+  ],
+  "summary": "Агрегаты и правки прошлого: materialized view. Инкрементальное обновление работает только на serverless, на classic MV пересчитывается целиком.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/concepts/materialized-views",
+   "https://docs.databricks.com/aws/en/ldp/concepts/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "tests",
+  "question": "Job переносят на serverless. Ему нужна своя библиотека: wheel с C-расширением для x86_64 из приватного репозитория. Какие действия верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Собрать wheel для aarch64 и для x86_64",
+    "correct": true,
+    "why": "Serverless не гарантирует архитектуру CPU, она может меняться между запусками."
+   },
+   {
+    "text": "Указать index-url в списке зависимостей",
+    "correct": true,
+    "why": "Так serverless находит приватный репозиторий. Админ может задать его и по умолчанию для workspace."
+   },
+   {
+    "text": "Добавить pyspark==3.5.0 в зависимости",
+    "correct": false,
+    "why": "PySpark ставить нельзя: сессия остановится с ошибкой."
+   },
+   {
+    "text": "Задать PIP_INDEX_URL в первой ячейке",
+    "correct": false,
+    "why": "Зависимости ставятся до запуска кода, ячейка на это не влияет."
+   }
+  ],
+  "summary": "На serverless зависимости ставятся до кода, а архитектура может быть aarch64 или x86_64.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/compute/serverless/dependencies"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "state",
+  "question": "Поток считает события в окнах и пишет в Delta-таблицу. Какие утверждения об output mode верны?",
+  "code": "(events\n  .withWatermark(\"event_time\", \"10 minutes\")\n  .groupBy(window(\"event_time\", \"5 minutes\"), \"region\")\n  .count())",
+  "options": [
+   {
+    "text": "В append строка окна пишется после прохода watermark",
+    "correct": true,
+    "why": "Окно выводится один раз, когда уже не может измениться. Потом его state удаляется."
+   },
+   {
+    "text": "Режим update с записью прямо в Delta завершится ошибкой",
+    "correct": true,
+    "why": "Delta sink поддерживает append и complete. Для update используют MERGE в foreachBatch."
+   },
+   {
+    "text": "В complete state окон не удаляется даже с watermark",
+    "correct": true,
+    "why": "Таблица целиком переписывается на каждом trigger, поэтому нужны все окна."
+   },
+   {
+    "text": "В update строка окна пишется только один раз, в конце",
+    "correct": false,
+    "why": "Update выводит строку при каждом изменении окна. Один раз в конце пишет append."
+   }
+  ],
+  "summary": "Delta sink: append или complete. Complete хранит весь state.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/structured-streaming/output-mode",
+   "https://docs.databricks.com/aws/en/structured-streaming/watermarks"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "expect",
+  "question": "Какие объявления expectations сработают в Lakeflow pipelines?",
+  "code": null,
+  "options": [
+   {
+    "text": "EXPECT (cust_id IN (SELECT id FROM ref.active)) ON VIOLATION DROP ROW",
+    "correct": false,
+    "why": "Подзапросы к другим таблицам в условии запрещены."
+   },
+   {
+    "text": "@dp.expect_or_drop(\"valid_email\", \"my_python_udf(email)\")",
+    "correct": false,
+    "why": "Свои функции Python в условии запрещены, нужен чистый SQL."
+   },
+   {
+    "text": "EXPECT (check_via_external_api(order_id)) ON VIOLATION FAIL UPDATE",
+    "correct": false,
+    "why": "Вызовы внешних сервисов в условии запрещены."
+   },
+   {
+    "text": "EXPECT (amount > 0) ON VIOLATION QUARANTINE ROW",
+    "correct": false,
+    "why": "Такого действия нет: есть DROP ROW, FAIL UPDATE и warn по умолчанию."
+   }
+  ],
+  "summary": "Ни одно. Условие это SQL по колонкам строки, карантин строят отдельной логикой.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/expectations"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Код: Python и SQL",
+  "level": 3,
+  "lesson": "cdf",
+  "question": "Источник раз в сутки даёт полный снимок, а между снимками идут события CDC. Оба потока пишут в одну таблицу. Какие требования обязательны?",
+  "code": "CREATE OR REFRESH STREAMING TABLE orders_silver;\n\nCREATE FLOW orders_snapshot AS\nAUTO CDC INTO orders_silver\nFROM SNAPSHOT (SELECT * FROM orders_daily)\nKEYS (order_id)\nSTORED AS SCD TYPE 1;",
+  "options": [
+   {
+    "text": "Цель хранится как SCD Type 1, режим пайплайна triggered",
+    "correct": true,
+    "why": "SCD Type 2 и bitemporal для такой пары не поддерживаются."
+   },
+   {
+    "text": "Тип версии снимка равен типу колонки sequencing в CDC",
+    "correct": true,
+    "why": "Версия снимка и порядок событий образуют одну шкалу."
+   },
+   {
+    "text": "На потоке снимка заданы expectations для пустых ключей",
+    "correct": false,
+    "why": "Наоборот: у потока AUTO CDC FROM SNAPSHOT expectations быть не должно."
+   },
+   {
+    "text": "В потоке AUTO CDC включена опция IGNORE NULL UPDATES",
+    "correct": false,
+    "why": "Наоборот: в объединённой схеме эта опция запрещена."
+   }
+  ],
+  "summary": "Снимок плюс CDC в одну цель: SCD Type 1, triggered, одинаковый тип версии, без expectations и IGNORE NULL UPDATES.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/cdc"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Загрузка данных",
+  "level": 2,
+  "lesson": "autol",
+  "question": "Lakeflow pipeline загружает миллионы JSON-файлов и картинок из /Volumes/raw/events/. Какие утверждения об Auto Loader верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Читает Unity Catalog volumes и формат BINARYFILE",
+    "correct": true,
+    "why": "Путь /Volumes/ и BINARYFILE есть в списках поддержки."
+   },
+   {
+    "text": "Checkpoint и место схемы задаёт сам пайплайн",
+    "correct": true,
+    "why": "В Lakeflow pipelines их не указывают. В обычном Structured Streaming checkpoint задают вручную."
+   },
+   {
+    "text": "Список прочитанных файлов нужно вести самому",
+    "correct": false,
+    "why": "Auto Loader хранит его в RocksDB внутри checkpoint и даёт exactly-once."
+   },
+   {
+    "text": "Файлы gzip надо распаковать перед загрузкой",
+    "correct": false,
+    "why": "Сжатые файлы поддерживаемых форматов читаются напрямую."
+   }
+  ],
+  "summary": "Auto Loader сам помнит файлы, читает volumes, бинарные и сжатые файлы.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Загрузка данных",
+  "level": 3,
+  "lesson": "fed",
+  "question": "Данные лежат в PostgreSQL и во внешнем Hive metastore. Часть надо копировать через CDC, часть читать на месте. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "CDC-коннектору Lakeflow Connect нужны gateway и staging",
+    "correct": true,
+    "why": "Gateway непрерывно читает журнал базы, staging хранит изменения до загрузки."
+   },
+   {
+    "text": "Catalog federation читает файлы без JDBC к источнику",
+    "correct": true,
+    "why": "Запрос идёт в object storage и выполняется только на compute Databricks."
+   },
+   {
+    "text": "Query federation к PostgreSQL даёт доступ только на чтение",
+    "correct": true,
+    "why": "Запись через foreign catalog базы не поддерживается."
+   },
+   {
+    "text": "Query-based коннектору тоже нужны gateway и staging",
+    "correct": false,
+    "why": "Он по расписанию запрашивает базу напрямую, без этих частей."
+   }
+  ],
+  "summary": "CDC-коннектор: gateway и staging. Query-based коннектор: прямой запрос по cursor column. Federation: чтение на месте.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+   "https://docs.databricks.com/aws/en/query-federation/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Загрузка данных",
+  "level": 2,
+  "lesson": "share",
+  "question": "Компании A и B хотят вместе анализировать закрытые данные, не раскрывая строк. Партнёр C без Databricks должен читать готовые таблицы из своего Spark. Что подходит?",
+  "code": null,
+  "options": [
+   {
+    "text": "Clean room для A и B, Databricks-to-Open sharing для C",
+    "correct": true,
+    "why": "Clean room скрывает строки, а открытый протокол отдаёт таблицы на любую платформу."
+   },
+   {
+    "text": "Один clean room сразу для всех трёх компаний A, B и C",
+    "correct": false,
+    "why": "Каждый участник clean room обязан иметь workspace Databricks, у C его нет."
+   },
+   {
+    "text": "Clean room для A и B, Databricks-to-Databricks для C",
+    "correct": false,
+    "why": "Этому протоколу нужен workspace с Unity Catalog у получателя."
+   },
+   {
+    "text": "Общий foreign catalog, куда все трое пишут результаты",
+    "correct": false,
+    "why": "Lakehouse Federation читает внешние базы и не служит для обмена между компаниями."
+   }
+  ],
+  "summary": "Clean room: у всех Databricks, Unity Catalog и serverless. Получателю без Databricks: Databricks-to-Open.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/clean-rooms/",
+   "https://docs.databricks.com/aws/en/opensharing"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 2,
+  "lesson": "variant",
+  "question": "В bronze лежат JSON-строки, часть из них битая. Какие утверждения о VARIANT верны?",
+  "code": "SELECT try_variant_get(try_parse_json(raw), '$.customer.tier', 'STRING') AS tier\nFROM bronze_events;",
+  "options": [
+   {
+    "text": "try_variant_get вернёт NULL при ошибке приведения типа",
+    "correct": true,
+    "why": "variant_get в этом случае вернёт ошибку."
+   },
+   {
+    "text": "STRUCT превращают в VARIANT через to_variant_object",
+    "correct": true,
+    "why": "Так же упаковывают MAP, если его ключи STRING."
+   },
+   {
+    "text": "Таблицы Iceberg v2 тоже хранят колонки типа VARIANT",
+    "correct": false,
+    "why": "Нужен Iceberg v3, в v2 такой тип не поддерживается."
+   },
+   {
+    "text": "Чтобы узнать схему VARIANT, его переводят в STRING",
+    "correct": false,
+    "why": "Есть schema_of_variant для значения и schema_of_variant_agg для группы строк."
+   }
+  ],
+  "summary": "Функции с try_ возвращают NULL вместо ошибки. Для Iceberg нужна версия v3.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/sql/language-manual/data-types/variant-type",
+   "https://docs.databricks.com/aws/en/sql/language-manual/functions/try_variant_get",
+   "https://docs.databricks.com/aws/en/semi-structured/variant"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 2,
+  "lesson": "aifn",
+  "question": "Команда размечает отзывы функциями AI Functions прямо в SQL. Какие утверждения верны?",
+  "code": "SELECT review_id,\n  ai_query('databricks-meta-llama-3-3-70b-instruct',\n           CONCAT('Classify sentiment: ', review_text)) AS sentiment\nFROM silver_reviews;",
+  "options": [
+   {
+    "text": "Функции работают в SQL, notebooks, pipelines и jobs",
+    "correct": true,
+    "why": "Все эти среды перечислены в документации."
+   },
+   {
+    "text": "На classic SQL warehouse эти функции недоступны",
+    "correct": true,
+    "why": "На кластере нужен Databricks Runtime 15.4 LTS или новее."
+   },
+   {
+    "text": "В ai_query можно задать свой промпт и модель",
+    "correct": true,
+    "why": "Функции под задачу, например ai_classify, работают на системах, которые выбирает Databricks."
+   },
+   {
+    "text": "Инференс может оплачиваться отдельно от запроса",
+    "correct": true,
+    "why": "Модель часто работает на отдельной инфраструктуре Databricks, это второй счёт."
+   }
+  ],
+  "summary": "Все верны. Начинайте с функции под задачу, ai_query берите для своего промпта или модели.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/large-language-models/ai-functions"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Преобразования",
+  "level": 2,
+  "lesson": "expect",
+  "question": "Приходит строка: order_id = NULL, amount = -5. Что произойдёт?",
+  "code": "CREATE OR REFRESH STREAMING TABLE silver_orders (\n  CONSTRAINT has_id EXPECT (order_id IS NOT NULL) ON VIOLATION DROP ROW,\n  CONSTRAINT good_amount EXPECT (amount >= 0)\n) AS SELECT * FROM STREAM(bronze_orders);",
+  "options": [
+   {
+    "text": "Строка не попадёт в silver, счётчик drop вырастет",
+    "correct": true,
+    "why": "Правило has_id удаляет строку до записи и пишет число удалённых в метрики."
+   },
+   {
+    "text": "Обновление упадёт: нарушены сразу оба правила",
+    "correct": false,
+    "why": "Обновление останавливает только ON VIOLATION FAIL UPDATE."
+   },
+   {
+    "text": "Строка попадёт в silver: последнее правило важнее",
+    "correct": false,
+    "why": "Правила не отменяют друг друга, хватает одного DROP ROW."
+   },
+   {
+    "text": "Пайплайн не запустится: разрешён один CONSTRAINT",
+    "correct": false,
+    "why": "Правил может быть несколько, их пишут через запятую."
+   }
+  ],
+  "summary": "Одного нарушенного правила с DROP ROW достаточно. Без ON VIOLATION действует warn.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/expectations"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Мониторинг и алерты",
+  "level": 3,
+  "lesson": "sysmon",
+  "question": "Команда открывает доступ к каталогу system. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Таблицы system.billing по умолчанию видит account admin",
+    "correct": true,
+    "why": "Остальным нужны USE CATALOG, USE SCHEMA и SELECT."
+   },
+   {
+    "text": "Views в схемах _by_principal открыты всем в аккаунте",
+    "correct": true,
+    "why": "Каждый видит в них только строки, на которые у него есть права."
+   },
+   {
+    "text": "Account admin видит в views _by_principal все строки",
+    "correct": false,
+    "why": "Views фильтруют админа как всех. Все строки даёт сама системная таблица."
+   },
+   {
+    "text": "Workspace admin читает system.billing без выдачи прав",
+    "correct": false,
+    "why": "По умолчанию доступ есть только у account admin."
+   }
+  ],
+  "summary": "Системная таблица: все строки, нужны права. View _by_principal: доступен всем, но строки отфильтрованы.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/admin/system-tables/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Мониторинг и алерты",
+  "level": 2,
+  "lesson": "expect",
+  "question": "Нужно наблюдать за десятками Lakeflow pipelines в нескольких workspaces одного региона. Какие утверждения о событиях пайплайна верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Event log хранит качество данных, прогресс и lineage",
+    "correct": true,
+    "why": "Там же лежат audit-события пайплайна."
+   },
+   {
+    "text": "Event log читают через UI, REST API и запросом SQL",
+    "correct": true,
+    "why": "В SQL для этого есть функция event_log()."
+   },
+   {
+    "text": "Для всех пайплайнов региона есть таблица pipeline_events",
+    "correct": true,
+    "why": "Databricks рекомендует эту системную таблицу вместо чтения отдельных логов."
+   },
+   {
+    "text": "Event log хранит ошибки, но не метрики expectations",
+    "correct": false,
+    "why": "Метрики warn и drop тоже попадают в event log."
+   }
+  ],
+  "summary": "Один пайплайн: event_log(). Весь регион: системная таблица pipeline_events.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ldp/monitor-event-logs"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "layout",
+  "question": "Таблица gold.sales создана с CLUSTER BY (customer_id). Что произойдёт при выполнении кода?",
+  "code": "df.write.mode(\"overwrite\").clusterBy(\"order_date\").saveAsTable(\"gold.sales\")",
+  "options": [
+   {
+    "text": "Ошибка DELTA_CLUSTERING_COLUMNS_MISMATCH",
+    "correct": true,
+    "why": "Другой ключ при overwrite требует overwriteSchema = true."
+   },
+   {
+    "text": "Таблица перейдёт на новый ключ order_date",
+    "correct": false,
+    "why": "Без overwriteSchema = true ключ через saveAsTable не меняется."
+   },
+   {
+    "text": "Таблица получит оба ключа кластеризации",
+    "correct": false,
+    "why": "Списки ключей не объединяются."
+   },
+   {
+    "text": "Запись пройдёт, а новый ключ не применится",
+    "correct": false,
+    "why": "Старый ключ молча остаётся, только если clusterBy не указан."
+   }
+  ],
+  "summary": "Смена ключа: overwriteSchema = true, writeTo().replace() или ALTER TABLE ... CLUSTER BY.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/tables/clustering"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 3,
+  "lesson": "po",
+  "question": "Инженеры предлагают снизить цену и ускорить таблицы Unity Catalog. Какие предложения сработают?",
+  "code": null,
+  "options": [
+   {
+    "text": "Включить predictive optimization на external-таблице",
+    "correct": false,
+    "why": "Она работает только с managed-таблицами Unity Catalog."
+   },
+   {
+    "text": "Объединить PARTITIONED BY, CLUSTER BY и ZORDER в таблице",
+    "correct": false,
+    "why": "Liquid clustering несовместим с партициями и ZORDER."
+   },
+   {
+    "text": "Отключить deletion vectors, чтобы ускорить мелкие MERGE",
+    "correct": false,
+    "why": "Без них правка одной строки переписывает весь Parquet-файл."
+   },
+   {
+    "text": "Вернуть legacy CDF вместо автоматического ради записи",
+    "correct": false,
+    "why": "Legacy CDF считает изменения при записи, автоматический считает их при чтении."
+   }
+  ],
+  "summary": "Ни одно. Для частых правок держите deletion vectors и автоматический CDF.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
+   "https://docs.databricks.com/aws/en/tables/clustering",
+   "https://docs.databricks.com/aws/en/tables/features/deletion-vectors",
+   "https://docs.databricks.com/aws/en/tables/features/change-data-feed"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Цена и скорость",
+  "level": 2,
+  "lesson": "po",
+  "question": "Managed-таблица создана с CLUSTER BY AUTO, predictive optimization только что включили. Обслуживание ещё не началось. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Таблице сначала нужен commit с compute Databricks",
+    "correct": true,
+    "why": "Если новых коммитов нет, один раз запустите VACUUM. Потом таблицу проверяют каждый день."
+   },
+   {
+    "text": "Ключи меняются, если выгода больше цены перестройки",
+    "correct": true,
+    "why": "Databricks сравнивает экономию от data skipping с ценой кластеризации."
+   },
+   {
+    "text": "VACUUM остаётся ручным, чтобы не задеть time travel",
+    "correct": false,
+    "why": "Predictive optimization сама запускает OPTIMIZE, VACUUM и ANALYZE."
+   },
+   {
+    "text": "CLUSTER BY AUTO работает без predictive optimization",
+    "correct": false,
+    "why": "Она обязательна: ключи выбирает именно этот механизм."
+   }
+  ],
+  "summary": "CLUSTER BY AUTO опирается на predictive optimization, а ей нужен первый commit после включения.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
+   "https://docs.databricks.com/aws/en/tables/automatic-liquid-clustering"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Governance",
+  "level": 3,
+  "lesson": "abac",
+  "question": "PII-колонки в сотнях таблиц нужно маскировать через ABAC и governed tags. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Тег схемы наследуют таблицы, но не их колонки",
+    "correct": true,
+    "why": "Для маски тег ставят прямо на колонку."
+   },
+   {
+    "text": "В значении тега можно хранить пример номера паспорта",
+    "correct": false,
+    "why": "Теги хранятся открытым текстом и могут копироваться по регионам."
+   },
+   {
+    "text": "Governed tag назначает любой, у кого есть SELECT",
+    "correct": false,
+    "why": "Нужны право ASSIGN на тег и право APPLY TAG на объект."
+   },
+   {
+    "text": "Политики ABAC фильтруют строки, но не маскируют колонки",
+    "correct": false,
+    "why": "Есть и row filter, и column mask, а также политики GRANT и DENY."
+   }
+  ],
+  "summary": "Теги спускаются от каталога до таблицы. На колонку тег ставят отдельно.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/database-objects/tags",
+   "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Отладка и деплой",
+  "level": 2,
+  "lesson": "prof",
+  "question": "Команда внедряет CI/CD и разбирает медленный SQL-запрос. Какие утверждения верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Bundle описывает jobs, pipelines и dashboards в YAML",
+    "correct": true,
+    "why": "В bundle входят также исходный код, тесты и настройки окружений."
+   },
+   {
+    "text": "Query profile показывает время и память по операторам",
+    "correct": true,
+    "why": "По нему находят exploding join и полное чтение таблицы."
+   },
+   {
+    "text": "Чужой query profile откроет любой с правом SELECT",
+    "correct": false,
+    "why": "Нужно быть владельцем запроса или иметь CAN MONITOR на SQL warehouse."
+   },
+   {
+    "text": "Bundle разворачивает jobs, но не модели и pipelines",
+    "correct": false,
+    "why": "Поддерживаются и pipelines, и registered models, и serving endpoints."
+   }
+  ],
+  "summary": "Bundle хранит проект как код, query profile показывает самый дорогой оператор.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/bundles/",
+   "https://docs.databricks.com/aws/en/sql/user/queries/query-profile"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Моделирование",
+  "level": 2,
+  "lesson": "model",
+  "question": "Отчёты считают «выручку на клиента» разными формулами. Чем поможет metric view?",
+  "code": null,
+  "options": [
+   {
+    "text": "Мера задаётся один раз и считается по любому полю",
+    "correct": true,
+    "why": "Обычный view фиксирует группировку при создании."
+   },
+   {
+    "text": "Можно описать star и snowflake с цепочкой join",
+    "correct": true,
+    "why": "Многоуровневые join поддерживаются в самой модели."
+   },
+   {
+    "text": "Материализация ускоряет запрос без правки SQL",
+    "correct": true,
+    "why": "Движок сам переписывает запрос на готовые агрегаты."
+   },
+   {
+    "text": "Синонимы и формат полей помогают агентам и BI",
+    "correct": true,
+    "why": "Это agent metadata: display names, synonyms и правила формата."
+   }
+  ],
+  "summary": "Все верны. Metric view отделяет меру от группировки, поэтому distinct count верен на любом уровне.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/uc-semantics/metric-views"
+  ],
+  "verified": true
+ }
+]

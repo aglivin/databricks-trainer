@@ -1,0 +1,688 @@
+[
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "ragprep",
+  "question": "База знаний на немецком и чешском, чанки до 6000 tokens. По карточкам моделей выберите embedding-модель.",
+  "code": null,
+  "options": [
+   {
+    "text": "Qwen3-Embedding-0.6B",
+    "correct": true,
+    "why": "В карточке: 100+ языков и контекст около 32K tokens. Подходит и язык, и длина чанка."
+   },
+   {
+    "text": "GTE (General Text Embedding)",
+    "correct": false,
+    "why": "Окна 8192 tokens хватит, но endpoint отдаёт английскую версию модели."
+   },
+   {
+    "text": "BGE (BAAI General Embedding)",
+    "correct": false,
+    "why": "Английская версия и окно всего 512 tokens: не подходит ни язык, ни длина."
+   },
+   {
+    "text": "Любая: у всех вектор до 1024",
+    "correct": false,
+    "why": "Размерность не говорит о языках и окне. Их смотрят в карточке отдельно."
+   }
+  ],
+  "summary": "В карточке embedding-модели сначала смотрят языки и окно, потом размерность. Качество всё равно проверяют на своих запросах.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "prompts",
+  "question": "Команда читает карточку модели. Какие выводы из неё верны?",
+  "code": "Supported inputs: text, image\nAvailability: Pay-per-token\nBatch inference and provisioned throughput are not supported.\nAdaptive thinking is always enabled, reasoning cannot be disabled.",
+  "options": [
+   {
+    "text": "Для ночного batch нужна другая модель",
+    "correct": true,
+    "why": "Batch inference в карточке прямо указан как неподдерживаемый."
+   },
+   {
+    "text": "Выделенную мощность под неё не купить",
+    "correct": true,
+    "why": "Provisioned throughput не поддерживается, остаётся только pay-per-token."
+   },
+   {
+    "text": "Запись звонка можно подать как аудио",
+    "correct": false,
+    "why": "На входе только текст и изображения. Аудио сначала переводят в текст."
+   },
+   {
+    "text": "Reasoning можно выключить ради скорости",
+    "correct": false,
+    "why": "Reasoning включён всегда. Для простых быстрых задач ищут другую модель."
+   }
+  ],
+  "summary": "Карточка сразу отсекает модель по типу входа, режиму запуска и reasoning. Делайте это до теста качества.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "gateway",
+  "question": "Команда подбирает режим работы модели под нагрузку. Какие пары удачны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Прототип, запросы изредка: pay-per-token",
+    "correct": true,
+    "why": "Платят за tokens, мощность заранее не выделяют."
+   },
+   {
+    "text": "Чат, важна ровная задержка: priority mode",
+    "correct": true,
+    "why": "Запросы с service_tier \"priority\" идут раньше обычных. Цена за token выше."
+   },
+   {
+    "text": "Важный агент, ровная нагрузка: reserved",
+    "correct": true,
+    "why": "Reserved provisioned throughput держит мощность на срок 1 или 3 месяца."
+   },
+   {
+    "text": "Разметка миллионов строк: AI Functions",
+    "correct": true,
+    "why": "Для batch inference Databricks рекомендует модели, оптимизированные для AI Functions."
+   }
+  ],
+  "summary": "Режим выбирают по форме нагрузки: редкая, чувствительная к задержке, постоянная или batch.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/",
+   "https://docs.databricks.com/aws/en/machine-learning/model-serving/foundation-model-overview"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "gateway",
+  "question": "В system.ai появилась новая модель. Команда хочет взять её в проект. Какие выводы верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Раз модель видна, она доступна в регионе",
+    "correct": false,
+    "why": "Список глобальный. Доступность зависит от региона, cross-geo настроек и прав."
+   },
+   {
+    "text": "Условия провайдера изучать не нужно",
+    "correct": false,
+    "why": "За соблюдение условий модели отвечает клиент, где бы она ни размещалась."
+   },
+   {
+    "text": "Данные уже уходят в эту модель",
+    "correct": false,
+    "why": "Сам показ модели в каталоге не отправляет ей данные клиента."
+   },
+   {
+    "text": "Версия модели останется навсегда",
+    "correct": false,
+    "why": "Модели выводят из работы по датам. Нужны план замены и свой набор для оценки."
+   }
+  ],
+  "summary": "До выбора модели проверьте регион, права, условия использования и дату вывода из работы.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/machine-learning/model-serving/foundation-model-overview"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "evals",
+  "question": "Требования: correctness от 0.85, groundedness от 0.90, p95 до 3 с. Среди подходящих берут самый дешёвый run. Какой?",
+  "code": "run  correctness  groundedness  p95_s  usd_per_1k\nA    0.93         0.95          4.1    9.0\nB    0.88         0.92          2.6    3.5\nC    0.86         0.84          1.4    1.1\nD    0.90         0.93          2.9    5.2",
+  "options": [
+   {
+    "text": "Run A",
+    "correct": false,
+    "why": "Качество лучшее, но p95 = 4.1 с нарушает предел 3 с."
+   },
+   {
+    "text": "Run B",
+    "correct": true,
+    "why": "Проходит все три порога и дешевле D: 3.5 против 5.2."
+   },
+   {
+    "text": "Run C",
+    "correct": false,
+    "why": "Самый дешёвый, но groundedness 0.84 ниже порога 0.90."
+   },
+   {
+    "text": "Run D",
+    "correct": false,
+    "why": "Проходит все пороги, но дороже B. По правилу берут B."
+   }
+  ],
+  "summary": "Сначала отсеять runs по обязательным порогам, потом сравнить цену. Одна лучшая метрика ничего не решает.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app",
+   "https://docs.databricks.com/aws/en/mlflow/runs"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 3,
+  "lesson": "evals",
+  "question": "В experiment ищут runs таким фильтром. Что верно?",
+  "code": "MIN(metrics.p95_ms) <= 3000 AND tags.prompt = \"v7\"",
+  "options": [
+   {
+    "text": "Найдёт run со значениями 2900 и потом 3500",
+    "correct": true,
+    "why": "MIN берёт минимум за весь run, а он равен 2900."
+   },
+   {
+    "text": "Без MIN сравнится последнее значение метрики",
+    "correct": true,
+    "why": "По умолчанию фильтр берёт последнее записанное значение."
+   },
+   {
+    "text": "Без MIN сравнится среднее значение за run",
+    "correct": false,
+    "why": "Среднее фильтр не считает. По умолчанию это последнее значение."
+   },
+   {
+    "text": "Строку v7 в фильтре можно писать без кавычек",
+    "correct": false,
+    "why": "Строковые значения тегов обязательно пишут в кавычках."
+   }
+  ],
+  "summary": "Фильтр по метрике берёт последнее значение. MIN и MAX меняют смысл: хороший промежуточный результат может скрыть плохой конец.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow/runs"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "evals",
+  "question": "Новая версия промпта подняла среднюю оценку, но в двух примерах groundedness упал. Что сделать?",
+  "code": null,
+  "options": [
+   {
+    "text": "Сравнить обе версии на одном dataset",
+    "correct": true,
+    "why": "Только на одинаковых входах разница говорит о версии, а не о данных."
+   },
+   {
+    "text": "Открыть примеры, где оценка стала хуже",
+    "correct": true,
+    "why": "Среднее скрывает регрессии. Trace покажет, что сломалось."
+   },
+   {
+    "text": "Запускать оценку на каждый PR в CI",
+    "correct": true,
+    "why": "Результат сравнивают с baseline ветки main, и регрессия видна до merge."
+   },
+   {
+    "text": "Выпустить сразу: средняя оценка выросла",
+    "correct": false,
+    "why": "Две регрессии могут касаться важных случаев. Их сначала разбирают."
+   }
+  ],
+  "summary": "Версии сравнивают на одном dataset: и среднее, и отдельные примеры, где стало хуже.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 3,
+  "lesson": "aisearch",
+  "question": "AI Search описали в bundle. Что верно для этого файла?",
+  "code": "bundle:\n  name: kb\n  engine: direct\nresources:\n  vector_search_endpoints:\n    ep: {name: kb-ep, endpoint_type: STANDARD}\n  vector_search_indexes:\n    idx:\n      name: prod.kb.docs_index\n      endpoint_name: ${resources.vector_search_endpoints.ep.name}\n      primary_key: id\n      index_type: DELTA_SYNC\n      delta_sync_index_spec:\n        source_table: prod.kb.docs\n        pipeline_type: TRIGGERED",
+  "options": [
+   {
+    "text": "Строка engine: direct здесь обязательна",
+    "correct": true,
+    "why": "Endpoint AI Search в bundle работает только с direct deployment engine."
+   },
+   {
+    "text": "Sync после новых данных запускают отдельно",
+    "correct": true,
+    "why": "В режиме TRIGGERED обновление запускает SDK или REST API, например из job."
+   },
+   {
+    "text": "Права на индекс можно добавить через grants",
+    "correct": true,
+    "why": "Например, SELECT для группы. Так доступ тоже хранится в Git."
+   },
+   {
+    "text": "Таблицу prod.kb.docs создаст сам индекс",
+    "correct": false,
+    "why": "Delta Sync индекс читает готовую таблицу. Её создаёт pipeline или job."
+   }
+  ],
+  "summary": "Endpoint, индекс и права можно хранить в bundle. Данные и запуск sync остаются задачей job.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/bundles/resources",
+   "https://docs.databricks.com/aws/en/ai-search/create-ai-search"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 3,
+  "lesson": "serveagent",
+  "question": "Deployment job запускается на каждую новую версию модели в Unity Catalog. Какие настройки верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Run as: service principal с узкими правами",
+    "correct": true,
+    "why": "Иначе право CREATE MODEL VERSION даёт запуск кода с чужими большими правами."
+   },
+   {
+    "text": "Для задачи approval отключены retries",
+    "correct": true,
+    "why": "Первый запуск approval падает по замыслу, до одобрения. Повторы дадут лишь ожидание и ошибки в логах."
+   },
+   {
+    "text": "model_name задан как параметр задачи",
+    "correct": false,
+    "why": "model_name и model_version должны быть параметрами уровня job. Это частая ошибка."
+   },
+   {
+    "text": "Max concurrent runs поднят до десяти",
+    "correct": false,
+    "why": "Рекомендуется 1, иначе два выпуска могут помешать друг другу."
+   }
+  ],
+  "summary": "Deployment job: оценка, одобрение, выпуск. Минимальные права, параметры на уровне job и один запуск за раз.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow/deployment-job"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 1,
+  "lesson": "evals",
+  "question": "Эксперт смотрит trace и пишет: «Верный срок возврата 14 дней, а не 30». Как сохранить это для будущих проверок?",
+  "code": null,
+  "options": [
+   {
+    "text": "Как expectation, и добавить trace в dataset",
+    "correct": true,
+    "why": "Expectation хранит правильный ответ. Trace с ним становится test case."
+   },
+   {
+    "text": "Как feedback с низкой оценкой ответа",
+    "correct": false,
+    "why": "Feedback оценит только этот ответ. Эталон для новых версий он не задаёт."
+   },
+   {
+    "text": "Как tag с датой проверки этого trace",
+    "correct": false,
+    "why": "Tag помогает искать, но правильного ответа для оценки не хранит."
+   },
+   {
+    "text": "Как новую строку в системном промпте",
+    "correct": false,
+    "why": "Один факт в промпте не даёт теста. Ошибка может вернуться незаметно."
+   }
+  ],
+  "summary": "Feedback отвечает на вопрос «хорош ли ответ», expectation хранит «какой ответ правильный».",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow3/genai/human-feedback/"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "evals",
+  "question": "Юрист не может открыть traces в уже созданной labeling session. Что ему нужно?",
+  "code": null,
+  "options": [
+   {
+    "text": "Entitlement Workspace access",
+    "correct": true,
+    "why": "Review App грузит traces через workspace. Одной учётной записи в account мало."
+   },
+   {
+    "text": "Entitlement Databricks SQL access",
+    "correct": true,
+    "why": "Review App читает traces и пишет оценки через SQL warehouse."
+   },
+   {
+    "text": "Право CAN_EDIT на experiment",
+    "correct": true,
+    "why": "Traces и оценки принадлежат experiment, доступ проверяется на нём."
+   },
+   {
+    "text": "Роль metastore admin на время",
+    "correct": false,
+    "why": "Для разметки она не нужна и даёт слишком много прав."
+   }
+  ],
+  "summary": "Эксперту нужны запись в account, два entitlements и CAN_EDIT на experiment. Для новых проверок Databricks рекомендует Reviews.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow3/genai/human-feedback/expert-feedback/label-existing-traces"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "tracing",
+  "question": "За неделю накопилось 20 000 traces, у экспертов есть 3 часа. Какие traces отдать им?",
+  "code": null,
+  "options": [
+   {
+    "text": "Где judge и ожидаемое качество расходятся",
+    "correct": true,
+    "why": "Такие примеры показывают, где автоматической оценке нельзя верить."
+   },
+   {
+    "text": "Спорные ответы и редкие крайние случаи",
+    "correct": true,
+    "why": "Здесь знание эксперта даёт больше всего, а judges их часто не покрывают."
+   },
+   {
+    "text": "Первые 500 traces по времени создания",
+    "correct": false,
+    "why": "Порядок по времени не связан с пользой. Часы уйдут на простые случаи."
+   },
+   {
+    "text": "Только ответы с хорошей оценкой judge",
+    "correct": false,
+    "why": "Так ошибки приложения и пропуски самих judges останутся незамеченными."
+   }
+  ],
+  "summary": "Время экспертов тратят на спорное: расхождения, границы качества, редкие случаи.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/mlflow3/genai/human-feedback/expert-feedback/label-existing-traces"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 3,
+  "lesson": "serveagent",
+  "question": "Чат на Databricks Apps грузит модель reranker 2 минуты. После деплоя пользователи видят ошибки. Что верно?",
+  "code": "health_check:\n  path: /health\n  timeout_seconds: 300",
+  "options": [
+   {
+    "text": "Без health_check успех значит: процесс запущен",
+    "correct": true,
+    "why": "Деплой отмечается успешным сразу после старта, даже если app ещё не готов."
+   },
+   {
+    "text": "При zero-downtime сбой оставит старую версию",
+    "correct": true,
+    "why": "Если проверка не прошла, прежняя версия продолжает принимать трафик."
+   },
+   {
+    "text": "Время ожидания можно поднять до 10 минут",
+    "correct": false,
+    "why": "300 секунд это и значение по умолчанию, и максимум."
+   },
+   {
+    "text": "Проверка пройдёт при любом ответе от /health",
+    "correct": false,
+    "why": "Нужен код 2xx. Ответ 500 успехом не считается, запрос повторяют до timeout."
+   }
+  ],
+  "summary": "Пусть /health отвечает 2xx только после загрузки модели. Тогда трафик пойдёт на готовую версию.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/databricks-apps/app-runtime",
+   "https://docs.databricks.com/aws/en/dev-tools/databricks-apps/deploy"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "serveagent",
+  "question": "Чат на Databricks Apps читает таблицу заказов. На ней row filter по региону, но все видят одинаковые строки. Что верно?",
+  "code": null,
+  "options": [
+   {
+    "text": "Сейчас app читает от своего service principal",
+    "correct": true,
+    "why": "При app authorization у всех пользователей одни права: права приложения."
+   },
+   {
+    "text": "Нужна user authorization с токеном человека",
+    "correct": true,
+    "why": "Databricks передаёт app токен пользователя, и запрос идёт от его имени."
+   },
+   {
+    "text": "После этого row filter сработает сам",
+    "correct": true,
+    "why": "Unity Catalog проверяет реального пользователя. Свой фильтр в коде не нужен."
+   },
+   {
+    "text": "Для запросов app нужен подходящий scope",
+    "correct": true,
+    "why": "Scopes ограничивают действия app. Без нужного scope доступ закрыт даже при правах человека."
+   }
+  ],
+  "summary": "App authorization: общие права приложения. User authorization: права человека, но только в рамках scopes.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "GenAI",
+  "level": 2,
+  "lesson": "serveagent",
+  "question": "Агентом на Databricks Apps должен пользоваться внешний партнёр. Доступ к workspace ему давать нельзя. Что подходит?",
+  "code": null,
+  "options": [
+   {
+    "text": "Завести его в account и дать CAN USE",
+    "correct": true,
+    "why": "Партнёр входит через identity provider. Доступ к workspace для CAN USE не обязателен."
+   },
+   {
+    "text": "Сделать app публичным по ссылке",
+    "correct": false,
+    "why": "Databricks Apps нельзя сделать публичными."
+   },
+   {
+    "text": "Включить анонимный вход без SSO",
+    "correct": false,
+    "why": "Анонимный доступ и обход SSO не поддерживаются."
+   },
+   {
+    "text": "Дать партнёру право CAN BUILD",
+    "correct": false,
+    "why": "CAN BUILD позволяет менять и разворачивать app. Для работы в чате это лишнее."
+   }
+  ],
+  "summary": "Внешний пользователь должен быть известен account. Для работы с app достаточно CAN USE.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/dev-tools/databricks-apps/permissions"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Архитектура",
+  "level": 3,
+  "lesson": "srvstream",
+  "question": "Банк блокирует подозрительные платежи за 300 мс. Вход и выход: Kafka. Код на Structured Streaming. Что выбрать?",
+  "code": null,
+  "options": [
+   {
+    "text": "Real-time mode на classic, без autoscaling",
+    "correct": true,
+    "why": "Kafka поддержана как source и sink. Нужны classic compute, update mode, без autoscaling и Photon."
+   },
+   {
+    "text": "Real-time mode прямо в serverless job",
+    "correct": false,
+    "why": "Прямые запросы Structured Streaming в этом режиме не работают на serverless. Там нужен Lakeflow pipeline."
+   },
+   {
+    "text": "Real-time mode с выходом в Delta-таблицу",
+    "correct": false,
+    "why": "Delta не поддержана в этом режиме ни как source, ни как sink."
+   },
+   {
+    "text": "Micro-batch с processingTime 1 секунда",
+    "correct": false,
+    "why": "Старт раз в секунду уже больше бюджета 300 мс."
+   }
+  ],
+  "summary": "Real-time mode берут для операционных решений за доли секунды. Для ETL с задержкой в секунды хватает micro-batch.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/structured-streaming/real-time/",
+   "https://docs.databricks.com/aws/en/structured-streaming/real-time/reference",
+   "https://docs.databricks.com/aws/en/structured-streaming/real-time/setup"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Архитектура",
+  "level": 3,
+  "lesson": "cost",
+  "question": "Приложение шлёт короткие SELECT к gold: 800 пользователей сразу, ответ нужен до 1 с. Serverless warehouse отвечает за 2-3 с. Копировать данные нельзя. Что выбрать?",
+  "code": null,
+  "options": [
+   {
+    "text": "Создать отдельный warehouse Lakehouse//RT",
+    "correct": true,
+    "why": "Он рассчитан на короткие запросы при высокой нагрузке и читает те же таблицы на месте."
+   },
+   {
+    "text": "Перевести текущий warehouse в Lakehouse//RT",
+    "correct": false,
+    "why": "Существующий warehouse нельзя преобразовать, нужен новый."
+   },
+   {
+    "text": "Выгрузить gold в Lakebase и читать оттуда",
+    "correct": false,
+    "why": "Lakebase подходит для транзакций, но здесь это запрещённая копия данных."
+   },
+   {
+    "text": "Перенести в Lakehouse//RT и ночной ETL",
+    "correct": false,
+    "why": "ETL, запись и большие joins остаются на serverless warehouse."
+   }
+  ],
+  "summary": "Lakehouse//RT: короткие SELECT, много пользователей, без копии. Функция в Public Preview, поэтому сначала сравните p50 и p90 на своих запросах.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Архитектура",
+  "level": 2,
+  "lesson": "kafka",
+  "question": "5000 датчиков шлют данные только в lakehouse. Своего Kafka нет, заводить его не хотят. Что верно про Zerobus Ingest?",
+  "code": null,
+  "options": [
+   {
+    "text": "Датчики могут слать записи через REST API",
+    "correct": true,
+    "why": "REST без состояния подходит большому парку небольших устройств."
+   },
+   {
+    "text": "Готовые клиенты MQTT v5 можно подключить",
+    "correct": true,
+    "why": "Zerobus принимает JSON-записи от приложений MQTT v5 через TLS."
+   },
+   {
+    "text": "Данные видны в Delta за несколько секунд",
+    "correct": true,
+    "why": "Запись сначала надёжно сохраняется, потом попадает в таблицу, обычно за секунды."
+   },
+   {
+    "text": "Его хватит для реакции на сбой за 100 мс",
+    "correct": false,
+    "why": "Секунды это не миллисекунды. Для такой реакции берут real-time mode."
+   }
+  ],
+  "summary": "Если данные нужны только в lakehouse, Zerobus убирает брокер. Kafka нужен, когда есть другие потребители.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/ingestion/zerobus-overview"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Архитектура",
+  "level": 2,
+  "lesson": "regions",
+  "question": "Команда пишет план disaster recovery для Databricks. Какие утверждения из плана верны?",
+  "code": null,
+  "options": [
+   {
+    "text": "Копия в другом регионе спасёт от порчи данных",
+    "correct": false,
+    "why": "Испорченные данные тоже реплицируются. От порчи помогают time travel и backup."
+   },
+   {
+    "text": "High availability спасёт от отказа региона",
+    "correct": false,
+    "why": "Она защищает от отказа одной зоны внутри региона, а не всего региона."
+   },
+   {
+    "text": "RPO это время, за которое сервис вернётся",
+    "correct": false,
+    "why": "Это RTO. RPO это допустимая потеря данных, выраженная во времени."
+   },
+   {
+    "text": "Root storage копируют через geo-redundancy",
+    "correct": false,
+    "why": "Databricks просит на это не полагаться. Managed-таблицы копируют через Deep Clone."
+   }
+  ],
+  "summary": "Отказ зоны, отказ региона и порча данных это три разные угрозы с разными решениями. Для региона Databricks рекомендует managed disaster recovery.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/admin/disaster-recovery"
+  ],
+  "verified": true
+ },
+ {
+  "topic": "Архитектура",
+  "level": 2,
+  "lesson": "ident",
+  "question": "Аналитик имеет SELECT на prod-каталог и читает его из dev workspace. Каталог привязали только к prod workspace. Что верно?",
+  "code": null,
+  "options": [
+   {
+    "text": "Из dev запрос не пройдёт даже с SELECT",
+    "correct": true,
+    "why": "Привязка сильнее личных прав: непривязанный workspace получает отказ."
+   },
+   {
+    "text": "Для dev можно открыть только чтение",
+    "correct": true,
+    "why": "При привязке workspace можно дать read-only, тогда запись из него закрыта."
+   },
+   {
+    "text": "Без отзыва SELECT доступ из dev останется",
+    "correct": false,
+    "why": "GRANT отзывать не нужно, решает привязка каталога."
+   },
+   {
+    "text": "External locations закроются вместе с ним",
+    "correct": false,
+    "why": "Их привязывают к workspaces отдельно. То же верно для storage credentials."
+   }
+  ],
+  "summary": "GRANT решает, кто читает. Workspace-catalog binding решает, откуда. Для изоляции prod нужны оба.",
+  "sources": [
+   "https://docs.databricks.com/aws/en/catalogs/binding"
+  ],
+  "verified": true
+ }
+]

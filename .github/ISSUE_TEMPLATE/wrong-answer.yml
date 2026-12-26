@@ -1,0 +1,35 @@
+name: Wrong or outdated answer
+description: A question, lesson or architecture says something that the documentation does not confirm.
+title: "Wrong answer: "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The address from the browser, or the first words of the question.
+      placeholder: "#/interview/delta/merge-slow"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Quote the sentence and write what it should say.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the official documentation
+      placeholder: https://docs.databricks.com/
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - All or not sure
+        - English
+        - Russian
+        - German
+    validations:
+      required: true

@@ -1,0 +1,275 @@
+[
+  {
+    "lesson": "tests",
+    "path": "z[0]",
+    "severity": "wrong",
+    "old": "<code>%pip</code> после кода сбрасывает переменные Python",
+    "new": {
+      "ru": "<code>dbutils.library.restartPython()</code> стирает переменные Python: ставьте библиотеки в первой ячейке. Сам <code>%pip</code> процесс не перезапускает",
+      "en": "<code>dbutils.library.restartPython()</code> wipes Python variables: install libraries in the first cell. <code>%pip</code> itself does not restart the process",
+      "de": "<code>dbutils.library.restartPython()</code> löscht Python-Variablen: Bibliotheken in der ersten Zelle installieren. <code>%pip</code> selbst startet den Prozess nicht neu"
+    },
+    "why": "The docs say %pip does not automatically restart the Python process; the state is lost on restartPython().",
+    "source": "https://docs.databricks.com/aws/en/libraries/notebooks-python-libraries"
+  },
+  {
+    "lesson": "tests",
+    "path": "e[1][3]",
+    "severity": "imprecise",
+    "old": "[DIFFERENT_ROWS] 100 % rows differ\nactual    Row(id=1, email='A@X.AT')\nexpected  Row(id=1, email='a@x.at')",
+    "new": {
+      "ru": "[DIFFERENT_ROWS] Results do not match: ( 100.00000 % )\n*** actual ***\n! Row(id=1, email='A@X.AT')\n*** expected ***\n! Row(id=1, email='a@x.at')",
+      "en": "[DIFFERENT_ROWS] Results do not match: ( 100.00000 % )\n*** actual ***\n! Row(id=1, email='A@X.AT')\n*** expected ***\n! Row(id=1, email='a@x.at')",
+      "de": "[DIFFERENT_ROWS] Results do not match: ( 100.00000 % )\n*** actual ***\n! Row(id=1, email='A@X.AT')\n*** expected ***\n! Row(id=1, email='a@x.at')"
+    },
+    "why": "The real assertDataFrameEqual message has a different text and layout.",
+    "source": "https://raw.githubusercontent.com/apache/spark/master/python/pyspark/testing/utils.py"
+  },
+  {
+    "lesson": "api",
+    "path": "e[2][2]",
+    "severity": "wrong",
+    "old": "print(run.state.result_state)",
+    "new": {
+      "ru": "state = run.state.result_state\nprint(state)\nif state is None or state.value != \"SUCCESS\":\n    raise SystemExit(1)",
+      "en": "state = run.state.result_state\nprint(state)\nif state is None or state.value != \"SUCCESS\":\n    raise SystemExit(1)",
+      "de": "state = run.state.result_state\nprint(state)\nif state is None or state.value != \"SUCCESS\":\n    raise SystemExit(1)"
+    },
+    "why": "The SDK waiter returns normally when the run reaches TERMINATED or SKIPPED, also when result_state is FAILED. The script must check result_state itself.",
+    "source": "https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/jobs.py"
+  },
+  {
+    "lesson": "api",
+    "path": "e[2][3]",
+    "severity": "wrong",
+    "old": "при сбое: OperationFailed,\nскрипт завершится с ошибкой",
+    "new": {
+      "ru": "при FAILED исключения нет: проверяем сами\nOperationFailed только при INTERNAL_ERROR\nждёт 20 минут, потом TimeoutError",
+      "en": "FAILED raises no exception: check it yourself\nOperationFailed only on INTERNAL_ERROR\nwaits 20 minutes, then TimeoutError",
+      "de": "bei FAILED keine Exception: selbst prüfen\nOperationFailed nur bei INTERNAL_ERROR\nwartet 20 Minuten, dann TimeoutError"
+    },
+    "why": "wait_get_run_job_terminated_or_skipped raises OperationFailed only for life cycle state INTERNAL_ERROR; the default timeout is 20 minutes. Apply together with the e[2][2] fix.",
+    "source": "https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/jobs.py"
+  },
+  {
+    "lesson": "joins",
+    "path": "e[1][2]",
+    "severity": "wrong",
+    "old": "LEFT JOIN cust c\n  ON o.cust = c.id AND o.cust <> 0;",
+    "new": {
+      "ru": "LEFT JOIN cust c ON o.cust = c.id\nWHERE o.cust <> 0 OR o.cust IS NULL\nUNION ALL\nSELECT o.*, CAST(NULL AS STRING)\nFROM orders o WHERE o.cust = 0;",
+      "en": "LEFT JOIN cust c ON o.cust = c.id\nWHERE o.cust <> 0 OR o.cust IS NULL\nUNION ALL\nSELECT o.*, CAST(NULL AS STRING)\nFROM orders o WHERE o.cust = 0;",
+      "de": "LEFT JOIN cust c ON o.cust = c.id\nWHERE o.cust <> 0 OR o.cust IS NULL\nUNION ALL\nSELECT o.*, CAST(NULL AS STRING)\nFROM orders o WHERE o.cust = 0;"
+    },
+    "why": "In a LEFT JOIN Spark does not push a left-side ON condition below the join: rows with cust = 0 are still shuffled into one partition, so the skew stays. Rows must be split off before the join. The output in e[1][3] is right with this query.",
+    "source": "https://raw.githubusercontent.com/apache/spark/master/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala"
+  },
+  {
+    "lesson": "layout",
+    "path": "x[4].p",
+    "severity": "wrong",
+    "old": "Партиция на день около 1 ТБ.",
+    "new": {
+      "ru": "Партиция на день больше 3 ТБ.",
+      "en": "A daily partition is more than 3 TB.",
+      "de": "Eine Tagespartition ist über 3 TB groß."
+    },
+    "why": "Arithmetic: 300 TB with 90 days kept is about 3.3 TB per day. The page confirms the partition thresholds, not the arithmetic.",
+    "source": "https://docs.databricks.com/aws/en/tables/partitions"
+  },
+  {
+    "lesson": "layout",
+    "path": "x[4].c",
+    "severity": "imprecise",
+    "old": "ALTER TABLE logs REPLACE PARTITIONED BY",
+    "new": {
+      "ru": "-- Databricks Runtime 18.1+\nALTER TABLE logs REPLACE PARTITIONED BY",
+      "en": "-- Databricks Runtime 18.1+\nALTER TABLE logs REPLACE PARTITIONED BY",
+      "de": "-- Databricks Runtime 18.1+\nALTER TABLE logs REPLACE PARTITIONED BY"
+    },
+    "why": "The command needs Databricks Runtime 18.1 or above; older runtimes need a full rewrite.",
+    "source": "https://docs.databricks.com/aws/en/tables/clustering"
+  },
+  {
+    "lesson": "cache",
+    "path": "e[1][3]",
+    "severity": "outdated",
+    "old": "на serverless cache и persist не работают",
+    "new": {
+      "ru": "serverless: cache и persist работают с environment 5+ (Public Preview)\nCACHE TABLE там по-прежнему ошибка",
+      "en": "serverless: cache and persist work with environment 5+ (Public Preview)\nCACHE TABLE still fails there",
+      "de": "Serverless: cache und persist laufen ab Environment 5 (Public Preview)\nCACHE TABLE schlägt dort weiterhin fehl"
+    },
+    "why": "DataFrame caching on serverless is in Public Preview, on by default, environment version 5+; not with the compliance security profile.",
+    "source": "https://docs.databricks.com/aws/en/compute/serverless/dataframe-cache"
+  },
+  {
+    "lesson": "aifn",
+    "path": "e[0][2]",
+    "severity": "outdated",
+    "old": "ai_classify(review,\n  ARRAY('доставка','качество')) c",
+    "new": {
+      "ru": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c",
+      "en": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c",
+      "de": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c"
+    },
+    "why": "ARRAY labels are the legacy version 1.0 interface, not recommended for new workloads. Version 2.1 takes labels as a JSON string and returns a VARIANT with the label in response[0].value.",
+    "source": "https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify"
+  },
+  {
+    "lesson": "aifn",
+    "path": "e[0][3]",
+    "severity": "outdated",
+    "old": "(вид ответа зависит от версии функции)",
+    "new": {
+      "ru": "(v2.1 возвращает VARIANT, старая v1.0\nс ARRAY возвращает просто STRING)",
+      "en": "(v2.1 returns a VARIANT, the old v1.0\nwith ARRAY returns a plain STRING)",
+      "de": "(v2.1 liefert VARIANT, die alte v1.0\nmit ARRAY liefert einfach STRING)"
+    },
+    "why": "ARRAY labels are the legacy version 1.0 interface, not recommended for new workloads. Version 2.1 takes labels as a JSON string and returns a VARIANT with the label in response[0].value. Apply together with e[0][2].",
+    "source": "https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify"
+  },
+  {
+    "lesson": "aifn",
+    "path": "e[2][2]",
+    "severity": "outdated",
+    "old": "ai_classify(review,\n  ARRAY('доставка','качество')) c",
+    "new": {
+      "ru": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c",
+      "en": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c",
+      "de": "ai_classify(review,\n  '[\"доставка\",\"качество\"]',\n  map('version','2.1')\n  ):response[0].value::STRING c"
+    },
+    "why": "ARRAY labels are the legacy version 1.0 interface, not recommended for new workloads. Version 2.1 takes labels as a JSON string and returns a VARIANT with the label in response[0].value.",
+    "source": "https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify"
+  },
+  {
+    "lesson": "aifn",
+    "path": "f[1]",
+    "severity": "imprecise",
+    "old": "Нужны Runtime 15.4 LTS+",
+    "new": {
+      "ru": "Нужны Runtime 15.4 LTS+ (с 1 февраля 2027: 17.3 LTS+)",
+      "en": "Needs Runtime 15.4 LTS+ (from 1 February 2027: 17.3 LTS+)",
+      "de": "Nötig ist Runtime 15.4 LTS+ (ab 1. Februar 2027: 17.3 LTS+)"
+    },
+    "why": "Correct today; the docs announce that calls below 17.3 LTS return an error from 1 February 2027.",
+    "source": "https://docs.databricks.com/aws/en/release-notes/whats-coming"
+  },
+  {
+    "lesson": "lfc",
+    "path": "f[1]",
+    "severity": "outdated",
+    "old": "Для баз: gateway читает журнал непрерывно, ingestion pipeline пишет таблицы",
+    "new": {
+      "ru": "Для баз два варианта: gateway читает журнал непрерывно, а ingestion pipeline пишет таблицы; или integrated CDC, один pipeline без gateway (Oracle, SQL Server)",
+      "en": "Two options for databases: a gateway reads the log continuously and an ingestion pipeline writes tables; or integrated CDC, one pipeline without a gateway (Oracle, SQL Server)",
+      "de": "Zwei Varianten für Datenbanken: ein Gateway liest das Log laufend und eine Ingestion-Pipeline schreibt Tabellen; oder Integrated CDC, eine Pipeline ohne Gateway (Oracle, SQL Server)"
+    },
+    "why": "The gateway is no longer the only architecture: SQL Server has both, and for Oracle integrated CDC replaces gateway pipelines.",
+    "source": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/sql-server-overview"
+  },
+  {
+    "lesson": "lfc",
+    "path": "e[1][3]",
+    "severity": "wrong",
+    "old": "SCD_TYPE_1 оставил бы одну строку: 7 Wien",
+    "new": {
+      "ru": "(упрощено: START и END это struct,\nпозиция в журнале + время изменения)\nSCD_TYPE_1 оставил бы одну строку: 7 Wien",
+      "en": "(simplified: START and END are structs,\nlog position + time of the change)\nSCD_TYPE_1 would leave one row: 7 Wien",
+      "de": "(vereinfacht: START und END sind Structs,\nLog-Position + Zeit der Änderung)\nSCD_TYPE_1 ließe eine Zeile übrig: 7 Wien"
+    },
+    "why": "For database connectors __START_AT and __END_AT are structs (__cdc_internal_value, __cdc_timestamp_value, __is_snapshot), not integers.",
+    "source": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/scd"
+  },
+  {
+    "lesson": "jvm",
+    "path": "x[3].p",
+    "severity": "outdated",
+    "old": "Pandas UDF делает то же пачками через Arrow.",
+    "new": {
+      "ru": "Pandas UDF делает то же пачками через Arrow. С Runtime 19 и обычный Python UDF по умолчанию передаёт данные через Arrow.",
+      "en": "A pandas UDF does the same in batches through Arrow. From Runtime 19, a regular Python UDF also uses Arrow by default.",
+      "de": "Eine pandas UDF macht dasselbe in Paketen über Arrow. Ab Runtime 19 nutzt auch eine normale Python UDF standardmäßig Arrow."
+    },
+    "why": "Runtime 19 enables Arrow-optimized Python UDFs by default.",
+    "source": "https://docs.databricks.com/aws/en/release-notes/runtime/19"
+  },
+  {
+    "lesson": "jvm",
+    "path": "x[3].r",
+    "severity": "outdated",
+    "old": "BatchEvalPython [up(city)]     <- выезд из JVM",
+    "new": {
+      "ru": "BatchEvalPython [up(city)]     <- выезд из JVM (Runtime 19+: ArrowEvalPython)",
+      "en": "BatchEvalPython [up(city)]     <- leaves the JVM (Runtime 19+: ArrowEvalPython)",
+      "de": "BatchEvalPython [up(city)]     <- verlässt die JVM (Runtime 19+: ArrowEvalPython)"
+    },
+    "why": "With Arrow on by default in Runtime 19 the plan node is ArrowEvalPython (mapping seen in the Spark source ExtractPythonUDFs.scala).",
+    "source": "https://docs.databricks.com/aws/en/release-notes/runtime/19"
+  },
+  {
+    "lesson": "ice",
+    "path": "e[0][2]",
+    "severity": "imprecise",
+    "old": "CLUSTER BY (ts);",
+    "new": {
+      "ru": "CLUSTER BY (ts)\nTBLPROPERTIES ('format-version' = 3);",
+      "en": "CLUSTER BY (ts)\nTBLPROPERTIES ('format-version' = 3);",
+      "de": "CLUSTER BY (ts)\nTBLPROPERTIES ('format-version' = 3);"
+    },
+    "why": "On Iceberg v2 tables liquid clustering requires deletion vectors and row tracking to be off; v3 has no such restriction.",
+    "source": "https://docs.databricks.com/aws/en/iceberg/"
+  },
+  {
+    "lesson": "ice",
+    "path": "e[0][3]",
+    "severity": "imprecise",
+    "old": "Runtime 16.4 LTS+",
+    "new": {
+      "ru": "Iceberg v3: Runtime 18 LTS+\nv2: Runtime 16.4 LTS+, но для CLUSTER BY\nвыключите deletion vectors и row tracking",
+      "en": "Iceberg v3: Runtime 18 LTS+\nv2: Runtime 16.4 LTS+, but for CLUSTER BY\nturn off deletion vectors and row tracking",
+      "de": "Iceberg v3: Runtime 18 LTS+\nv2: Runtime 16.4 LTS+, aber für CLUSTER BY\nDeletion Vectors und Row Tracking ausschalten"
+    },
+    "why": "Goes with the e[0][2] fix: v3 needs Runtime 18 LTS or above.",
+    "source": "https://docs.databricks.com/aws/en/tables/clustering"
+  },
+  {
+    "lesson": "ice",
+    "path": "z[0]",
+    "severity": "imprecise",
+    "old": "IcebergCompatV2 несовместим с deletion vectors",
+    "new": {
+      "ru": "IcebergCompatV2 несовместим с deletion vectors. IcebergCompatV3 (Runtime 18 LTS+) их поддерживает",
+      "en": "IcebergCompatV2 does not work with deletion vectors. IcebergCompatV3 (Runtime 18 LTS+) supports them",
+      "de": "IcebergCompatV2 verträgt sich nicht mit Deletion Vectors. IcebergCompatV3 (Runtime 18 LTS+) unterstützt sie"
+    },
+    "why": "True for V2 only; Iceberg v3 supports deletion vectors.",
+    "source": "https://docs.databricks.com/aws/en/iceberg/iceberg-v3"
+  },
+  {
+    "lesson": "stmv",
+    "path": "f[1]",
+    "severity": "imprecise",
+    "old": "MV всегда равен результату запроса на текущих данных",
+    "new": {
+      "ru": "MV равен результату запроса на момент последнего refresh",
+      "en": "An MV equals the query result as of its last refresh",
+      "de": "Eine MV entspricht dem Abfrageergebnis zum letzten Refresh"
+    },
+    "why": "An MV is not updated between refreshes, so it can be stale.",
+    "source": "https://docs.databricks.com/aws/en/ldp/incremental-refresh"
+  },
+  {
+    "lesson": "fed",
+    "path": "x[1].p",
+    "severity": "imprecise",
+    "old": "Оба только на чтение.",
+    "new": {
+      "ru": "Оба только на чтение; исключение: внутренний Hive metastore workspace, туда можно и писать.",
+      "en": "Both are read-only; the exception is the workspace's internal Hive metastore, which also allows writes.",
+      "de": "Beide sind nur lesend; Ausnahme ist der interne Hive Metastore des Workspace, der auch Schreiben erlaubt."
+    },
+    "why": "Federated internal Hive metastores allow reads and writes.",
+    "source": "https://docs.databricks.com/aws/en/query-federation/catalog-federation"
+  }
+]

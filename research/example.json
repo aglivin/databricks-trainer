@@ -1,0 +1,18 @@
+[
+  {
+    "topic": "Загрузка данных",
+    "level": 2,
+    "lesson": "autol",
+    "question": "Auto Loader читает JSON без заданной схемы. Нужны числовые типы вместо STRING. Какие настройки помогут?",
+    "code": null,
+    "options": [
+      {"text": "cloudFiles.inferColumnTypes = true", "correct": true, "why": "Включает определение типов: без неё JSON читается как STRING."},
+      {"text": "cloudFiles.schemaHints с типами", "correct": true, "why": "Задаёт тип для названных колонок."},
+      {"text": "cloudFiles.maxFilesPerTrigger = 1", "correct": false, "why": "Ограничивает размер батча, на типы не влияет."},
+      {"text": "cloudFiles.schemaEvolutionMode = none", "correct": false, "why": "Управляет новыми колонками, а не типами."}
+    ],
+    "summary": "inferColumnTypes определяет типы сам, schemaHints задаёт их вручную.",
+    "sources": ["https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema"],
+    "verified": true
+  }
+]
