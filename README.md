@@ -7,13 +7,16 @@
 Lessons, interview questions and a local RAG agent for people who prepare for a Databricks interview or certification.
 
 [![CI](https://github.com/aglivin/databricks-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/aglivin/databricks-trainer/actions/workflows/ci.yml)
+[![Website](https://github.com/aglivin/databricks-trainer/actions/workflows/pages.yml/badge.svg)](https://aglivin.github.io/databricks-trainer/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2f6ca8)](LICENSE)
 ![App: no dependencies](https://img.shields.io/badge/app-no%20dependencies-d9642c)
 ![Lessons: RU, EN, DE](https://img.shields.io/badge/lessons-RU%20%7C%20EN%20%7C%20DE-645c4f)
 
-**[Open the trainer](https://aglivin.github.io/databricks-trainer/)**
+### [Open the trainer →](https://aglivin.github.io/databricks-trainer/)
 
-[Quick start](#quick-start) · [What is inside](#what-is-inside) · [Architecture](#architecture) · [RAG agent](#how-the-agent-answers) · [Русская версия](docs/README.ru.md)
+Free, no account, works on a phone and without a network.
+
+[Quick start](#quick-start) · [What is inside](#what-is-inside) · [Architecture](#architecture) · [RAG agent](#how-the-agent-answers) · [Repository map](#repository-map) · [Hosting](#where-it-runs-and-what-it-costs) · [Русская версия](docs/README.ru.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/lesson-dark-en.webp">
@@ -145,7 +148,11 @@ Most content was compared with the official Databricks documentation. The table 
 
 Databricks changes often. The checks date from December 2026. If an answer is wrong, please [report it](https://github.com/aglivin/databricks-trainer/issues/new/choose) with a link to the documentation.
 
-## Repository layout
+## Repository map
+
+[![Animated repository map: the app, the knowledge base with the agent, and the checks, with the folders that feed each other](docs/diagrams/repository.svg)](https://raw.githubusercontent.com/aglivin/databricks-trainer/main/docs/diagrams/repository.svg)
+
+One repository holds two products. The trainer works alone; the knowledge base reads the content of the trainer and your own files. Open the map full size, then click a folder.
 
 | Path | Content |
 |---|---|
@@ -157,15 +164,39 @@ Databricks changes often. The checks date from December 2026. If an answer is wr
 | [tools/](tools) | Local server, content checks, import and export |
 | [docs/](docs) | Documentation, diagrams and screenshots |
 | [tests/](tests) | Tests for the knowledge base, the documentation and the diagrams |
+| [.github/](.github) | Checks for every change, publishing of the website, form for wrong answers |
+| [.claude/skills/](.claude/skills/interview-coach) | The rules that the agent follows |
+
+| I want to | Start here |
+|---|---|
+| learn for an interview | [the website](https://aglivin.github.io/databricks-trainer/), section Interview |
+| practise with the agent | [Quick start](#quick-start), then `uv run kb coach mock` |
+| correct an answer | [Report it](https://github.com/aglivin/databricks-trainer/issues/new/choose) |
+| add a lesson or a question | [Content guide](docs/content-guide.md) |
+| study the RAG code | [kb/search.py](kb/search.py) and [Knowledge base](docs/knowledge-base.md) |
 
 | Document | Read it to |
 |---|---|
 | [Architecture](docs/architecture.md) | understand the parts and why they are simple |
 | [Knowledge base](docs/knowledge-base.md) | see the schema, sources, trust levels, search and its quality |
 | [Agent](docs/agent.md) | learn the modes, tools, rules and what leaves your machine |
+| [Hosting](docs/hosting.md) | see what runs where, install it on a phone, host a copy |
 | [Content guide](docs/content-guide.md) | add a lesson or a question |
 | [Runbook](docs/runbook.md) | fix a problem |
 | [Limits](docs/limits.md) | know what this project does not do |
+
+## Where it runs and what it costs
+
+[![Animated hosting diagram: GitHub publishes the app folder, the browser runs it, the agent stays on your computer](docs/diagrams/hosting.svg)](https://raw.githubusercontent.com/aglivin/databricks-trainer/main/docs/diagrams/hosting.svg)
+
+| Part | Runs on | Cost |
+|---|---|---|
+| Website | GitHub Pages, static files, about 3.5 MB | Free for a public repository |
+| App and progress | Your browser; progress is not sent to a server | Free |
+| Knowledge base | Your computer, one SQLite file | Free |
+| Agent | Your computer and Claude | Uses the limits of your Claude account |
+
+Every merge that changes `app/` publishes the website again. Limits, privacy and hosting your own copy: [docs/hosting.md](docs/hosting.md).
 
 ## Known limits
 

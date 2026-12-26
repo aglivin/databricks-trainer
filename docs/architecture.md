@@ -15,6 +15,7 @@ The repository holds two products that share one set of content files.
 - Content lives in data files such as [app/interview.js](../app/interview.js). Code lives in [app/js/](../app/js).
 - Progress is saved in the browser. There is no account and no server-side storage.
 - [app/sw.js](../app/sw.js) stores the files for use without a network. Its version is a hash of the content, written by [tools/stamp_version.mjs](../tools/stamp_version.mjs).
+- The public website is a copy of the `app/` folder on GitHub Pages, see [hosting.md](hosting.md).
 - On `localhost` and `127.0.0.1` the service worker is off, so changes show at once.
 
 ## Knowledge base

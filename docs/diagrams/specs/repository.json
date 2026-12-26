@@ -1,0 +1,322 @@
+{
+ "name": "repository",
+ "aria": "Repository map: research feeds the app, the app and your own files feed the knowledge base, tests and checks guard both",
+ "width": 1240,
+ "height": 436,
+ "lanes": [
+  {
+   "label": "Trainer app",
+   "x": 8,
+   "y": 14,
+   "w": 1224,
+   "h": 104,
+   "color": "gold"
+  },
+  {
+   "label": "Knowledge base and agent",
+   "x": 8,
+   "y": 134,
+   "w": 1224,
+   "h": 168,
+   "color": "az"
+  },
+  {
+   "label": "Checks and documentation",
+   "x": 8,
+   "y": 318,
+   "w": 1224,
+   "h": 104,
+   "color": "ci"
+  }
+ ],
+ "labels": [],
+ "frames": [],
+ "nodes": [
+  {
+   "id": "research",
+   "x": 24,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "research/",
+   "subtitle": "reports, corrections",
+   "color": "bronze",
+   "href": "tree/main/research"
+  },
+  {
+   "id": "import",
+   "x": 228,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "tools/",
+   "subtitle": "import, checks, server",
+   "color": "ci",
+   "href": "tree/main/tools"
+  },
+  {
+   "id": "data",
+   "x": 432,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "app/*.js",
+   "subtitle": "lessons and questions",
+   "color": "gold",
+   "href": "tree/main/app"
+  },
+  {
+   "id": "ui",
+   "x": 636,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "app/js/",
+   "subtitle": "pages, scoring, search",
+   "color": "gold",
+   "href": "tree/main/app/js"
+  },
+  {
+   "id": "sw",
+   "x": 840,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "app/sw.js",
+   "subtitle": "works without a network",
+   "color": "gold",
+   "href": "blob/main/app/sw.js"
+  },
+  {
+   "id": "pages",
+   "x": 1044,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "pages.yml",
+   "subtitle": "publishes the website",
+   "color": "ci",
+   "href": "blob/main/.github/workflows/pages.yml"
+  },
+  {
+   "id": "my",
+   "x": 228,
+   "y": 166,
+   "w": 170,
+   "h": 50,
+   "title": "my/",
+   "subtitle": "your stories, not in git",
+   "color": "bronze",
+   "href": "tree/main/my"
+  },
+  {
+   "id": "sources",
+   "x": 228,
+   "y": 230,
+   "w": 170,
+   "h": 50,
+   "title": "sources.example.toml",
+   "subtitle": "your notes and PDFs",
+   "color": "bronze",
+   "href": "blob/main/sources.example.toml"
+  },
+  {
+   "id": "loaders",
+   "x": 432,
+   "y": 198,
+   "w": 170,
+   "h": 50,
+   "title": "kb/loaders/",
+   "subtitle": "read and split files",
+   "color": "az",
+   "href": "tree/main/kb/loaders"
+  },
+  {
+   "id": "store",
+   "x": 636,
+   "y": 198,
+   "w": 170,
+   "h": 50,
+   "title": "kb/store.py",
+   "subtitle": "one SQLite file",
+   "color": "silver",
+   "href": "blob/main/kb/store.py"
+  },
+  {
+   "id": "server",
+   "x": 840,
+   "y": 198,
+   "w": 170,
+   "h": 50,
+   "title": "kb/server.py",
+   "subtitle": "seven MCP tools",
+   "color": "az",
+   "href": "blob/main/kb/server.py"
+  },
+  {
+   "id": "agent",
+   "x": 1044,
+   "y": 166,
+   "w": 170,
+   "h": 50,
+   "title": "kb/agent.py",
+   "subtitle": "starts the agent",
+   "color": "gov",
+   "href": "blob/main/kb/agent.py"
+  },
+  {
+   "id": "skill",
+   "x": 1044,
+   "y": 230,
+   "w": 170,
+   "h": 50,
+   "title": ".claude/skills/",
+   "subtitle": "rules for the coach",
+   "color": "gov",
+   "href": "tree/main/.claude/skills/interview-coach"
+  },
+  {
+   "id": "eval",
+   "x": 24,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "eval/",
+   "subtitle": "search quality questions",
+   "color": "ci",
+   "href": "tree/main/eval"
+  },
+  {
+   "id": "tests",
+   "x": 228,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "tests/",
+   "subtitle": "code, docs, diagrams",
+   "color": "ci",
+   "href": "tree/main/tests"
+  },
+  {
+   "id": "ci",
+   "x": 432,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "ci.yml",
+   "subtitle": "runs on every change",
+   "color": "ci",
+   "href": "blob/main/.github/workflows/ci.yml"
+  },
+  {
+   "id": "check",
+   "x": 636,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "check_content.mjs",
+   "subtitle": "validates app content",
+   "color": "ci",
+   "href": "blob/main/tools/check_content.mjs"
+  },
+  {
+   "id": "docs",
+   "x": 840,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "docs/",
+   "subtitle": "guides and screenshots",
+   "color": "tf",
+   "href": "tree/main/docs"
+  },
+  {
+   "id": "diagrams",
+   "x": 1044,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "docs/diagrams/",
+   "subtitle": "built from JSON specs",
+   "color": "tf",
+   "href": "tree/main/docs/diagrams"
+  }
+ ],
+ "edges": [
+  {
+   "from": "research",
+   "to": "import",
+   "kind": "default"
+  },
+  {
+   "from": "import",
+   "to": "data",
+   "kind": "default"
+  },
+  {
+   "from": "data",
+   "to": "ui",
+   "kind": "default"
+  },
+  {
+   "from": "ui",
+   "to": "sw",
+   "kind": "default"
+  },
+  {
+   "from": "sw",
+   "to": "pages",
+   "kind": "ci"
+  },
+  {
+   "from": "data",
+   "to": "loaders",
+   "kind": "az"
+  },
+  {
+   "from": "my",
+   "to": "loaders",
+   "kind": "default"
+  },
+  {
+   "from": "sources",
+   "to": "loaders",
+   "kind": "default"
+  },
+  {
+   "from": "loaders",
+   "to": "store",
+   "kind": "az"
+  },
+  {
+   "from": "store",
+   "to": "server",
+   "kind": "az"
+  },
+  {
+   "from": "server",
+   "to": "agent",
+   "kind": "gov"
+  },
+  {
+   "from": "server",
+   "to": "skill",
+   "kind": "gov"
+  },
+  {
+   "from": "tests",
+   "to": "ci",
+   "kind": "ci"
+  },
+  {
+   "from": "check",
+   "to": "ci",
+   "kind": "ci"
+  },
+  {
+   "from": "docs",
+   "to": "diagrams",
+   "kind": "tf"
+  }
+ ]
+}

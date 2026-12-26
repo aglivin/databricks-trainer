@@ -1,0 +1,220 @@
+{
+ "name": "hosting",
+ "aria": "Hosting: GitHub publishes the app folder, the browser runs the app and keeps the progress, the agent runs only on your computer",
+ "width": 1240,
+ "height": 436,
+ "lanes": [
+  {
+   "label": "GitHub: free for a public repository",
+   "x": 8,
+   "y": 14,
+   "w": 1224,
+   "h": 104,
+   "color": "ci"
+  },
+  {
+   "label": "Your browser: phone or computer",
+   "x": 8,
+   "y": 134,
+   "w": 1224,
+   "h": 168,
+   "color": "gold"
+  },
+  {
+   "label": "Your computer, with Claude for the answers",
+   "x": 8,
+   "y": 318,
+   "w": 1224,
+   "h": 104,
+   "color": "az"
+  }
+ ],
+ "labels": [],
+ "frames": [],
+ "nodes": [
+  {
+   "id": "change",
+   "x": 24,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "Change in app/",
+   "subtitle": "through a pull request",
+   "color": "gold",
+   "href": "tree/main/app"
+  },
+  {
+   "id": "ci",
+   "x": 228,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "ci.yml",
+   "subtitle": "tests and content check",
+   "color": "ci",
+   "href": "blob/main/.github/workflows/ci.yml"
+  },
+  {
+   "id": "deploy",
+   "x": 432,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "pages.yml",
+   "subtitle": "after merge, app/ only",
+   "color": "ci",
+   "href": "blob/main/.github/workflows/pages.yml"
+  },
+  {
+   "id": "pages",
+   "x": 636,
+   "y": 46,
+   "w": 170,
+   "h": 50,
+   "title": "GitHub Pages",
+   "subtitle": "static files over HTTPS",
+   "color": "ci",
+   "href": "blob/main/docs/hosting.md"
+  },
+  {
+   "id": "local",
+   "x": 432,
+   "y": 198,
+   "w": 170,
+   "h": 50,
+   "title": "tools/serve.py",
+   "subtitle": "or a local copy",
+   "color": "gold",
+   "href": "blob/main/tools/serve.py"
+  },
+  {
+   "id": "browser",
+   "x": 636,
+   "y": 198,
+   "w": 170,
+   "h": 50,
+   "title": "Browser",
+   "subtitle": "runs the whole app",
+   "color": "gold",
+   "href": "blob/main/app/index.html"
+  },
+  {
+   "id": "sw",
+   "x": 840,
+   "y": 166,
+   "w": 170,
+   "h": 50,
+   "title": "Offline copy",
+   "subtitle": "app/sw.js keeps files",
+   "color": "gold",
+   "href": "blob/main/app/sw.js"
+  },
+  {
+   "id": "progress",
+   "x": 840,
+   "y": 230,
+   "w": 170,
+   "h": 50,
+   "title": "Your progress",
+   "subtitle": "stays on this device",
+   "color": "silver",
+   "href": "blob/main/app/js/core.js"
+  },
+  {
+   "id": "build",
+   "x": 228,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "kb build",
+   "subtitle": "reads the same content",
+   "color": "az",
+   "href": "blob/main/kb/build.py"
+  },
+  {
+   "id": "db",
+   "x": 432,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "interview.db",
+   "subtitle": "one local file",
+   "color": "silver",
+   "href": "blob/main/docs/knowledge-base.md"
+  },
+  {
+   "id": "agent",
+   "x": 636,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "kb ask, kb coach",
+   "subtitle": "local tools only",
+   "color": "gov",
+   "href": "blob/main/kb/agent.py"
+  },
+  {
+   "id": "claude",
+   "x": 840,
+   "y": 350,
+   "w": 170,
+   "h": 50,
+   "title": "Claude",
+   "subtitle": "cloud, your account",
+   "color": "gov",
+   "href": "blob/main/docs/agent.md"
+  }
+ ],
+ "edges": [
+  {
+   "from": "change",
+   "to": "ci",
+   "kind": "ci"
+  },
+  {
+   "from": "ci",
+   "to": "deploy",
+   "kind": "ci"
+  },
+  {
+   "from": "deploy",
+   "to": "pages",
+   "kind": "ci"
+  },
+  {
+   "from": "pages",
+   "to": "browser",
+   "kind": "default"
+  },
+  {
+   "from": "local",
+   "to": "browser",
+   "kind": "default"
+  },
+  {
+   "from": "browser",
+   "to": "sw",
+   "kind": "default"
+  },
+  {
+   "from": "browser",
+   "to": "progress",
+   "kind": "default"
+  },
+  {
+   "from": "build",
+   "to": "db",
+   "kind": "az"
+  },
+  {
+   "from": "db",
+   "to": "agent",
+   "kind": "az"
+  },
+  {
+   "from": "agent",
+   "to": "claude",
+   "kind": "gov"
+  }
+ ]
+}
