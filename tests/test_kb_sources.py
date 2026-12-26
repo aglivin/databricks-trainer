@@ -6,7 +6,7 @@ import pytest
 
 from kb.config import ROOT
 from kb.loaders.files import load_cards, load_progress, load_transcript, markdown_sections
-from kb.sources import checked, load_all, load_spec, without_duplicates
+from kb.sources import MY_STORIES, checked, load_all, load_spec, prepared
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 
@@ -73,7 +73,7 @@ def test_paths_with_brackets_and_excludes(tmp_path):
     (tmp_path / "README.md").write_text("skip me")
     loaded = load_spec(spec(paths=["Sheet [4].md", "*.md"], exclude=["README.md"]), tmp_path)
     assert len(loaded.documents) == 2
-    assert len(without_duplicates(loaded).documents) == 1
+    assert len(prepared(loaded).documents) == 1
 
 
 def test_bad_spec_is_an_error():
@@ -125,3 +125,61 @@ def test_cards_become_practice_questions(tmp_path):
         "Delta",
         2,
     )
+
+
+@needs_node
+def test_titles_are_never_code_fences(committed):
+    assert [document.id for document in committed.documents if document.title.startswith("```")] == []
+
+
+def test_unclosed_fence_keeps_the_rest_of_the_file():
+    sections = markdown_sections("# One\nintro\n```\ncode\n# comment\nlast line", "Title")
+    assert [section.heading for section in sections] == ["One"]
+    assert sections[0].text.endswith("# comment\nlast line")
+
+
+def test_inline_fence_does_not_hide_headings():
+    sections = markdown_sections("```x```\n# One\nbody", "Title")
+    assert [section.heading for section in sections] == ["Title", "One"]
+
+
+def test_cyrillic_and_equal_names_get_different_ids(tmp_path):
+    for name in ("Заметки.md", "Вопросы.md", "a/Notes.md", "b/Notes.md"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(f"# {name}\ntext")
+    loaded = prepared(load_spec(spec(paths=["*.md", "*/*.md"]), tmp_path))
+    assert sorted(document.id for document in loaded.documents) == [
+        "notes/notes-2/ru",
+        "notes/notes/ru",
+        "notes/вопросы/ru",
+        "notes/заметки/ru",
+    ]
+
+
+def test_equal_card_ids_keep_document_and_question_together(tmp_path):
+    for name in ("a", "b"):
+        card = {"id": "acid", "topic": "Delta", "question": f"Question {name}?", "answer": name}
+        (tmp_path / f"{name}.json").write_text(json.dumps([card]))
+    (tmp_path / "c.json").write_text((tmp_path / "a.json").read_text())
+    loaded = prepared(load_spec(spec(loader="cards", paths=["*.json"]), tmp_path))
+    titles = {document.id: document.title for document in loaded.documents}
+    assert titles == {"notes/acid/ru": "Question a?", "notes/acid-2/ru": "Question b?"}
+    assert {question.id: question.question for question in loaded.questions} == titles
+
+
+def test_language_of_stories_is_detected(tmp_path):
+    (tmp_path / "my").mkdir()
+    texts = {
+        "en": "I moved the tables and the team was happy with it.",
+        "de": "Ich habe die Tabellen mit dem Team umgezogen.",
+        "ru": "Я перенёс таблицы вместе с командой.",
+    }
+    for lang, text in texts.items():
+        (tmp_path / "my" / f"story-{lang}.md").write_text(text)
+    found = {document.title: document.lang for document in load_spec(MY_STORIES, tmp_path).documents}
+    assert found == {f"story-{lang}": lang for lang in texts}
+
+
+def test_language_detection_is_only_for_markdown():
+    with pytest.raises(ValueError, match="lang"):
+        checked(spec(loader="pdf", lang="auto"))

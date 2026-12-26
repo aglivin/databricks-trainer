@@ -6,7 +6,7 @@ license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastembed>=0.7",
-    "mcp>=1.20",
+    "mcp>=2",
     "numpy>=2.0",
     "pypdf>=6.0",
     "snowballstemmer>=3.0",

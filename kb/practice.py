@@ -97,10 +97,9 @@ def log_answer(connection: sqlite3.Connection, question_id: str, rating: str, no
 
 
 def progress(connection: sqlite3.Connection) -> dict:
-    questions = {
-        family(row["id"]): row
-        for row in connection.execute("SELECT id, source, block, question FROM questions ORDER BY lang DESC, id")
-    }
+    rows = connection.execute("SELECT id, source, block, question FROM questions ORDER BY lang DESC, id").fetchall()
+    questions = {family(row["id"]): row for row in rows}
+    texts = {row["id"]: row["question"] for row in rows}
     answered = {key: row for key, row in latest_answers(connection).items() if key in questions}
     totals = Counter((row["source"], row["block"]) for row in questions.values())
     ratings: dict[tuple, Counter] = defaultdict(Counter)
@@ -121,7 +120,7 @@ def progress(connection: sqlite3.Connection) -> dict:
         "weak": [
             {
                 "question_id": answered[key]["question_id"],
-                "question": questions[key]["question"],
+                "question": texts.get(answered[key]["question_id"], questions[key]["question"]),
                 "rating": answered[key]["rating"],
                 "note": answered[key]["note"],
             }

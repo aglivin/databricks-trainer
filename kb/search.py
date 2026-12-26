@@ -9,7 +9,7 @@ import numpy as np
 from kb.config import LANGS
 from kb.embedding import Embedder
 from kb.language import detect_language, fts_query
-from kb.store import connect, load_matrix, read_meta
+from kb.store import load_matrix, read_meta, snapshot
 
 POOL = 80
 RRF_K = 60
@@ -36,6 +36,14 @@ class Hit:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class Vectors:
+    built_at: str
+    ids: np.ndarray
+    matrix: np.ndarray
+    embedder: Embedder
+
+
 def family(document_id: str) -> str:
     base, _, tail = document_id.rpartition("/")
     return base if tail in LANGS else document_id
@@ -54,28 +62,27 @@ class Index:
         self.path = path
         self.embedder = embedder
         self._lock = threading.Lock()
-        self._built_at = None
+        self._vectors = None
 
-    def _refresh(self, connection: sqlite3.Connection) -> None:
+    def _current_vectors(self, connection: sqlite3.Connection) -> Vectors:
         meta = read_meta(connection)
         with self._lock:
-            if self._built_at == meta["built_at"]:
-                return
-            self._ids, self._matrix = load_matrix(connection)
-            if self.embedder is None or self.embedder.model_name != meta["model"]:
-                self.embedder = Embedder(meta["model"])
-            self._built_at = meta["built_at"]
+            if self._vectors is None or self._vectors.built_at != meta["built_at"]:
+                if self.embedder is None or self.embedder.model_name != meta["model"]:
+                    self.embedder = Embedder(meta["model"])
+                self._vectors = Vectors(meta["built_at"], *load_matrix(connection), self.embedder)
+            return self._vectors
 
     def search(
         self, query: str, k: int = 8, lang: str | None = None, source: str | None = None, mode: str = DEFAULT_MODE
     ) -> list[Hit]:
-        with connect(self.path) as connection:
-            self._refresh(connection)
+        with snapshot(self.path) as connection:
+            vectors = self._current_vectors(connection)
             rankings = []
             if mode in ("keyword", "hybrid"):
                 rankings.append(self._keyword(connection, query, lang, source))
             if mode in ("vector", "hybrid"):
-                rankings.append(self._vector(connection, query, lang, source))
+                rankings.append(self._vector(connection, vectors, query, lang, source))
             return self._collect(connection, fuse(rankings), k, lang or detect_language(query))
 
     def _keyword(self, connection: sqlite3.Connection, query: str, lang: str | None, source: str | None) -> list[int]:
@@ -92,17 +99,19 @@ class Index:
         )
         return [row["id"] for row in rows]
 
-    def _vector(self, connection: sqlite3.Connection, query: str, lang: str | None, source: str | None) -> list[int]:
-        scores = self._matrix @ self.embedder.query(query)
+    def _vector(
+        self, connection: sqlite3.Connection, vectors: Vectors, query: str, lang: str | None, source: str | None
+    ) -> list[int]:
+        scores = vectors.matrix @ vectors.embedder.query(query)
         if lang or source:
             allowed = connection.execute(
                 """SELECT c.id FROM chunks c JOIN documents d ON d.id = c.document_id
                 WHERE (:lang IS NULL OR d.lang = :lang) AND (:source IS NULL OR d.source = :source)""",
                 {"lang": lang, "source": source},
             )
-            scores = np.where(np.isin(self._ids, [row["id"] for row in allowed]), scores, -np.inf)
+            scores = np.where(np.isin(vectors.ids, [row["id"] for row in allowed]), scores, -np.inf)
         best = np.argsort(-scores)[:POOL]
-        return [int(self._ids[index]) for index in best if np.isfinite(scores[index])]
+        return [int(vectors.ids[index]) for index in best if np.isfinite(scores[index])]
 
     def _collect(self, connection: sqlite3.Connection, scores: dict[int, float], k: int, preferred: str) -> list[Hit]:
         groups: dict[tuple, list[Hit]] = {}

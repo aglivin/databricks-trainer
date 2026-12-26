@@ -37,6 +37,10 @@ class DatabaseMissing(RuntimeError):
         super().__init__(f"No knowledge base at {path}. Run: uv run kb build")
 
 
+def has_content(connection: sqlite3.Connection) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'meta'").fetchone() is not None
+
+
 @contextmanager
 def connect(path: Path, create: bool = False) -> Iterator[sqlite3.Connection]:
     if create:
@@ -46,9 +50,30 @@ def connect(path: Path, create: bool = False) -> Iterator[sqlite3.Connection]:
     connection = sqlite3.connect(path, timeout=30, isolation_level=None)
     connection.row_factory = sqlite3.Row
     try:
+        if not create and not has_content(connection):
+            raise DatabaseMissing(path)
         yield connection
     finally:
         connection.close()
+
+
+@contextmanager
+def snapshot(path: Path) -> Iterator[sqlite3.Connection]:
+    with connect(path) as connection:
+        connection.execute("BEGIN")
+        yield connection
+
+
+@contextmanager
+def removed_on_failure(path: Path) -> Iterator[None]:
+    existed = path.exists()
+    try:
+        yield
+    except BaseException:
+        if not existed:
+            for suffix in ("", "-wal", "-shm"):
+                path.with_name(path.name + suffix).unlink(missing_ok=True)
+        raise
 
 
 def embedding_input(title: str, heading: str, text: str) -> str:
@@ -62,9 +87,8 @@ def read_meta(connection: sqlite3.Connection) -> dict[str, str]:
 def known_embeddings(path: Path, model: str) -> dict[str, bytes]:
     if not path.exists():
         return {}
-    with connect(path) as connection:
-        has_meta = connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'meta'").fetchone()
-        if not has_meta or read_meta(connection).get("model") != model:
+    with connect(path, create=True) as connection:
+        if not has_content(connection) or read_meta(connection).get("model") != model:
             return {}
         rows = connection.execute(
             "SELECT d.title, c.heading, c.text, c.embedding FROM chunks c JOIN documents d ON d.id = c.document_id"
@@ -85,7 +109,7 @@ def replace_content(
     path: Path, content: Content, chunks: list[Chunk], embeddings: list[bytes], meta: dict[str, str]
 ) -> None:
     titles = {document.id: document.title for document in content.documents}
-    with connect(path, create=True) as connection:
+    with removed_on_failure(path), connect(path, create=True) as connection:
         connection.execute("PRAGMA journal_mode = WAL")
         connection.execute("BEGIN IMMEDIATE")
         try:

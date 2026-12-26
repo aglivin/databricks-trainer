@@ -229,12 +229,22 @@ ${standalone ? '' : `<h2>${esc(t('installTitle'))}</h2><p>${esc(t('installText')
   const mergeValue = (key, incoming) => {
     const current = store.map(key);
     if (key === 'dbxmock') return App.mock.merge(current, incoming);
-    if (key === 'dbxoss1f') return incoming;
+    if (key === 'dbxoss1f') return App.questions.cleanBankFilter(incoming);
     if (key === 'dbxquiz1') return { ...current, ...incoming, a: { ...current.a, ...incoming.a } };
     if (key !== 'dbxiv') return { ...current, ...incoming };
     const merged = { ...current };
     for (const [id, value] of Object.entries(incoming)) if (isMap(value) && (value.ts || 0) >= (merged[id]?.ts || 0)) merged[id] = value;
     return merged;
+  };
+  const writeAll = (updates) => {
+    const previous = updates.map(([key]) => [key, localStorage.getItem(key)]);
+    try {
+      updates.forEach(([key, value]) => localStorage.setItem(key, value));
+    } catch (error) {
+      previous.forEach(([key]) => localStorage.removeItem(key));
+      previous.forEach(([key, value]) => value !== null && localStorage.setItem(key, value));
+      throw error;
+    }
   };
   const importProgress = async (file) => {
     const parsed = JSON.parse(await file.text());
@@ -251,17 +261,18 @@ ${standalone ? '' : `<h2>${esc(t('installTitle'))}</h2><p>${esc(t('installText')
         if (merged) updates.push([key, JSON.stringify(merged)]);
       } else if (key === 'dbxmockh') {
         const value = JSON.parse(raw);
-        if (!Array.isArray(value) || !value.every((h) => [h?.d, h?.r, h?.n, h?.s].every(Number.isFinite))) throw new Error('format');
-        const merged = new Map([...store.get(key, []), ...value].map((h) => [h.d, h]));
+        if (!Array.isArray(value) || !value.every(App.mock.validResult)) throw new Error('format');
+        const merged = new Map([...App.mock.history(), ...value].map((h) => [h.d, h]));
         updates.push([key, JSON.stringify([...merged.values()].sort((a, b) => a.d - b.d).slice(-50))]);
       }
     }
-    updates.forEach(([key, value]) => store.setText(key, value));
+    writeAll(updates);
     reloadProgress();
   };
   const reloadProgress = () => {
     App.progress.reload();
     App.practice.reload();
+    App.practice.restart();
     App.interview.reload();
     App.render({ keepScroll: true });
   };

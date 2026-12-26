@@ -1,9 +1,11 @@
 import glob
 import tomllib
+from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
-from kb.config import LANGS, ROOT, TRUST_LEVELS
+from kb.config import AUTO_LANG, LANGS, ROOT, TRUST_LEVELS
 from kb.loaders.app import load_app
 from kb.loaders.files import load_cards, load_markdown, load_pdf, load_progress, load_transcript
 from kb.models import Content
@@ -24,6 +26,7 @@ MY_STORIES = {
     "name": "my",
     "kind": "story",
     "trust": "personal",
+    "lang": AUTO_LANG,
     "paths": ["my/*.md"],
     "exclude": ["README.md", "stories.example.md"],
     "optional": True,
@@ -40,7 +43,8 @@ def checked(spec: dict) -> dict:
     missing = [key for key in ("name", "trust", "paths") if key not in spec]
     if missing:
         raise ValueError(f"source {spec.get('name', '?')}: missing {', '.join(missing)}")
-    for key, allowed in (("loader", LOADERS), ("trust", TRUST_LEVELS), ("lang", LANGS)):
+    langs = (*LANGS, AUTO_LANG) if spec["loader"] == "markdown" else LANGS
+    for key, allowed in (("loader", LOADERS), ("trust", TRUST_LEVELS), ("lang", langs)):
         if spec[key] not in allowed:
             raise ValueError(f"source {spec['name']}: {key} must be one of {', '.join(allowed)}")
     return spec
@@ -65,6 +69,30 @@ def load_spec(spec: dict, root: Path) -> Content:
     return content
 
 
+def numbered(identifier: str, taken: set[str]) -> str:
+    base, _, lang = identifier.rpartition("/")
+    number = 2
+    while f"{base}-{number}/{lang}" in taken:
+        number += 1
+    return f"{base}-{number}/{lang}"
+
+
+def with_unique_ids(content: Content) -> Content:
+    taken = {document.id for document in content.documents}
+    seen, new_ids, documents = Counter(), {}, []
+    for document in content.documents:
+        occurrence = (document.id, seen[document.id])
+        seen[document.id] += 1
+        new_ids[occurrence] = numbered(document.id, taken) if occurrence[1] else document.id
+        taken.add(new_ids[occurrence])
+        documents.append(replace(document, id=new_ids[occurrence]))
+    seen, questions = Counter(), []
+    for question in content.questions:
+        questions.append(replace(question, id=new_ids.get((question.id, seen[question.id]), question.id)))
+        seen[question.id] += 1
+    return replace(content, documents=documents, questions=questions)
+
+
 def without_duplicates(content: Content) -> Content:
     seen, kept, dropped = set(), [], set()
     for document in content.documents:
@@ -83,6 +111,10 @@ def without_duplicates(content: Content) -> Content:
     )
 
 
+def prepared(content: Content) -> Content:
+    return without_duplicates(with_unique_ids(content))
+
+
 def load_all(root: Path = ROOT, committed_only: bool = False) -> Content:
     content = load_app()
     specs = [*COMMITTED]
@@ -95,4 +127,4 @@ def load_all(root: Path = ROOT, committed_only: bool = False) -> Content:
             content.warnings.append("sources.local.toml not found, only the content of this repository is indexed")
     for spec in specs:
         content.extend(load_spec(spec, root))
-    return without_duplicates(content)
+    return prepared(content)

@@ -202,7 +202,7 @@ ${
       const [name, id] = args;
       if (!name || !queueOf(name).length) return overview(main);
       if (!id) return listPage(name, main);
-      if (opened !== id) {
+      if (opened !== current().q.id) {
         opened = null;
         stopTimer();
         stopSpeech();

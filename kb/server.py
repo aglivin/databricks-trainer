@@ -7,7 +7,7 @@ from mcp.types import ToolAnnotations
 from kb import practice
 from kb.config import db_path
 from kb.search import DEFAULT_MODE, Index
-from kb.store import DatabaseMissing, connect
+from kb.store import DatabaseMissing, connect, snapshot
 
 SERVER_NAME = "interview-kb"
 READ_TOOLS = ("search", "get_document", "get_question", "check_answer", "progress", "list_topics")
@@ -25,9 +25,9 @@ server = MCPServer(
 index = Index(db_path())
 
 
-def query_base(action, *args) -> dict:
+def query_base(action, *args, opened=snapshot) -> dict:
     try:
-        with connect(index.path) as connection:
+        with opened(index.path) as connection:
             return action(connection, *args)
     except (DatabaseMissing, practice.NotFound, ValueError) as error:
         raise ToolError(str(error)) from error
@@ -89,7 +89,7 @@ def check_answer(question_id: str) -> dict:
 @server.tool(annotations=APPEND_ONLY)
 def log_answer(question_id: str, rating: Literal["know", "unsure", "dont_know"], note: str = "") -> dict:
     """Save how well the user answered. Put the missing points into note."""
-    return query_base(practice.log_answer, question_id, rating, note)
+    return query_base(practice.log_answer, question_id, rating, note, opened=connect)
 
 
 @server.tool(annotations=READ_ONLY)

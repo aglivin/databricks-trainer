@@ -1,7 +1,12 @@
+from pathlib import Path
+
 import pytest
+from conftest import FakeEmbedder
 
 from kb.build import build
+from kb.config import ROOT, db_path
 from kb.evaluate import first_hit, score
+from kb.models import Content
 from kb.practice import log_answer
 from kb.search import MODES, Index
 from kb.store import DatabaseMissing, connect
@@ -63,3 +68,39 @@ def test_missing_database_names_the_command(tmp_path):
 def test_eval_scoring():
     assert first_hit(["a/b/en", "c/d/ru"], ["c/d"]) == 2
     assert score([1, 2, None, 10]) == {"hit@1": 0.25, "hit@5": 0.5, "mrr": 0.4}
+
+
+def test_failed_first_build_leaves_no_database(tmp_path, content, embedder):
+    path = tmp_path / "new.db"
+    content.questions.append(content.questions[0])
+    with pytest.raises(Exception, match="UNIQUE"):
+        build(path, content, embedder, lambda line: None)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_database_without_content_names_the_command(tmp_path, content, embedder):
+    path = tmp_path / "empty.db"
+    path.touch()
+    with pytest.raises(DatabaseMissing, match="kb build"):
+        Index(path, embedder).search("x")
+    build(path, content, embedder, lambda line: None)
+    assert Index(path, embedder).search("vacuum")
+
+
+def test_search_during_a_rebuild_sees_one_version(database, content, embedder):
+    class RebuildingEmbedder(FakeEmbedder):
+        def query(self, text):
+            smaller = Content(documents=content.documents[:1], questions=content.questions[:1])
+            build(database, smaller, embedder, lambda line: None)
+            return super().query(text)
+
+    hits = Index(database, RebuildingEmbedder()).search("vacuum old files", mode="hybrid")
+    assert hits[0].document_id == "interview/vacuum/en"
+    assert len(Index(database, embedder).search("vacuum old files")) == 1
+
+
+def test_database_path_expands_the_home_folder(monkeypatch):
+    monkeypatch.setenv("KB_DB", "~/kb/interview.db")
+    assert db_path() == Path.home() / "kb" / "interview.db"
+    monkeypatch.setenv("KB_DB", "")
+    assert db_path() == ROOT / "data" / "interview.db"

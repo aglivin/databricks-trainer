@@ -18,7 +18,7 @@ Built with `--committed-only`, so you should get the same numbers:
 
 | Documents | Chunks | Practice questions | File |
 |---:|---:|---:|---:|
-| 2,586 | 6,644 | 2,215 | 34 MB |
+| 2,586 | 6,643 | 2,215 | 34 MB |
 
 Each language counts as its own document and question, so these numbers are higher than in the README.
 
