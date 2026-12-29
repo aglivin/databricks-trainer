@@ -71,7 +71,7 @@
     }
     return banks.get(index);
   };
-  Q.bankAnswered = () => Object.keys(bankAnswers).length;
+  Q.bankAnswered = (index) => Object.keys(bankAnswers).filter((id) => index === undefined || +id[0] === index).length;
   Q.banksWithAnswers = () => [...new Set(Object.keys(bankAnswers).map((id) => +id[0]))].filter((i) => Q.BANKS[i]);
 
   Q.status = (q) => {

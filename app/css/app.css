@@ -258,12 +258,19 @@ select{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);
 .opt.done{cursor:default}.opt.ok{background:var(--sky);border-color:var(--stroke)}.opt.no{background:var(--hot);border-color:var(--or)}.opt.miss{border-style:dashed}
 .verdict{border-top:3px solid var(--sky2);padding-top:12px;margin-top:16px}.verdict.bad{border-color:var(--or)}
 .verdict h2{margin-bottom:8px}
+body[data-section="practice"]{overflow-anchor:none}
+.feed{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.feedend{margin:16px 0}
+.feed>.qcard[aria-current]{border-color:var(--stroke)}
+.feedbar{align-items:center;justify-content:space-between}
+.feedcount{font-size:12.5px;text-align:center}
+.feedbar .primary,.withbar .feedbar .primary{flex:none;margin:0}
 .mine,.right{border-left:5px solid var(--or);background:var(--hot);border-radius:8px;padding:12px;margin:10px 0;font-size:14px;overflow-wrap:anywhere}
 .right{border-color:var(--sky2);background:var(--soft)}
 .license pre{white-space:pre-wrap;font-size:12px}
 .check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:9px 0;cursor:pointer}.check input{width:22px;height:22px;flex:none;margin:0}
 .mockhead{position:sticky;top:56px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
-.mockhead~.qcard{scroll-margin-top:62px}.mockhead b{font-size:19px}.mockhead b.low{color:var(--or)}.mockhead button{margin-left:auto}
+.mockhead~.qcard,.mockhead~#runner .qcard{scroll-margin-top:62px}.mockhead b{font-size:19px}.mockhead b.low{color:var(--or)}.mockhead button{margin-left:auto}
 .qmeta .check{margin-left:auto;padding:0;align-items:center}
 .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px}
 .palette button{padding:0;font-size:13px}.palette .has{background:var(--soft);border-color:var(--stroke)}.palette .flag{background:var(--sand);border-color:var(--or)}.palette [aria-current]{background:var(--sky);border-color:var(--stroke)}

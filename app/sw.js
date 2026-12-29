@@ -1,4 +1,4 @@
-const VERSION = '3cbf329c53ee';
+const VERSION = '5f3c43e9ec8e';
 const PREFIX = 'dbx-trainer-';
 const CACHE = PREFIX + VERSION;
 const CORE = [
@@ -8,7 +8,7 @@ const CORE = [
   'css/fonts/JetBrainsMono-Regular.woff2',
   'css/fonts/JetBrainsMono-Bold.woff2',
   'icons/icon.svg',
-  ...['boot', 'i18n', 'core', 'data', 'questions', 'scene', 'learn', 'interview', 'mock', 'practice', 'blueprints', 'certs', 'sheets', 'theory', 'base-questions', 'main'].map((f) => `js/${f}.js`),
+  ...['boot', 'i18n', 'core', 'data', 'questions', 'scene', 'learn', 'interview', 'feed', 'mock', 'practice', 'blueprints', 'certs', 'sheets', 'theory', 'base-questions', 'main'].map((f) => `js/${f}.js`),
   ...['lessons', 'new', 'exam', 'exam2', 'hard', 'map'].map((f) => `${f}.js`),
 ];
 const EXTRA = [
