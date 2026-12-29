@@ -1,50 +1,71 @@
 (() => {
   const App = window.App;
-  const { esc, rich, t, icons, pick } = App;
+  const { esc, t, icons } = App;
   const Data = App.data;
   const Q = App.questions;
-  const LETTERS = 'ABCD';
   const MODES = ['all', 'new', 'bad'];
-  const memory = {};
+  const EMPTY = { topic: '', level: 0, mode: 'all', pos: 0, part: 0, key: '' };
   let state = null;
   let mistakes = null;
 
   const topicsOf = (list) => [...new Set(list.map((q) => q.topic))];
-  const local = (id) => (memory[id] ||= { topic: '', level: 0, mode: 'all', pos: 0, part: 0 });
+  const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const readPlace = (id) => {
+    const saved = App.store.map('dbxfeed')[id];
+    if (!isMap(saved)) return { ...EMPTY };
+    return {
+      ...EMPTY,
+      topic: typeof saved.topic === 'string' ? saved.topic : '',
+      level: [1, 2, 3].includes(saved.level) ? saved.level : 0,
+      mode: MODES.includes(saved.mode) ? saved.mode : 'all',
+      key: typeof saved.key === 'string' ? saved.key : '',
+    };
+  };
+  const writePlace = (id, { topic, level, mode, key }) => App.store.set('dbxfeed', { ...App.store.map('dbxfeed'), [id]: { topic, level, mode, key } });
+  const placeAccess = (id) => ({ read: () => readPlace(id), write: (v) => writePlace(id, v) });
   const baseAccess = (which) => ({
     read() {
       const s = Q.baseView(which);
-      return { topic: s.t === '-1' ? '' : Q.baseTopics[+s.t] || '', level: 0, mode: s.m, pos: s.p, part: 0 };
+      return { topic: s.t === '-1' ? '' : Q.baseTopics[+s.t] || '', level: 0, mode: s.m, pos: s.p, part: 0, key: readPlace(which ? 'hard' : 'base').key };
     },
     write(v) {
       const s = Q.baseView(which);
       Object.assign(s, { t: v.topic ? String(Q.baseTopics.indexOf(v.topic)) : '-1', m: v.mode, p: v.pos });
       Q.saveBase();
+      writePlace(which ? 'hard' : 'base', v);
     },
   });
-  const memoryAccess = (id) => ({ read: () => ({ ...local(id) }), write: (v) => Object.assign(local(id), v) });
+  const bankPlace = () => `oss${Q.bankView().c}`;
   const bankAccess = {
     read() {
       const f = Q.bankView();
-      return { topic: f.s, level: 0, mode: f.m, pos: f.p, part: +f.k };
+      return { topic: f.s, level: 0, mode: f.m, pos: f.p, part: +f.k, key: readPlace(bankPlace()).key };
     },
     write(v) {
       Object.assign(Q.bankView(), { s: v.topic, m: v.mode, p: v.pos, k: v.part });
       Q.saveBank();
+      writePlace(bankPlace(), v);
+    },
+  };
+  const topicAccess = {
+    read: () => ({ ...EMPTY }),
+    write() {
+      const q = state.list[state.feed.pos];
+      if (q) history.replaceState(null, '', `#/practice/${state.path}/${state.items.indexOf(q) + 1}`);
     },
   };
 
   const SETS = {
-    lessons: { title: 'setLessons', text: 'setLessonsText', isNew: true, items: () => Q.lessons, access: memoryAccess('lessons') },
-    exam2: { title: 'setExam2', text: 'setExam2Text', items: () => Q.exam2, access: memoryAccess('exam2') },
-    exam3: { title: 'setExam3', text: 'setExam3Text', isNew: true, items: () => Q.exam3, access: memoryAccess('exam3') },
-    exam: { title: 'setExam', text: 'setExamText', items: () => Q.exam, access: memoryAccess('exam') },
-    genai: { title: 'setGenai', text: 'setGenaiText', items: () => Q.genai, access: memoryAccess('genai') },
+    lessons: { title: 'setLessons', text: 'setLessonsText', isNew: true, items: () => Q.lessons, access: placeAccess('lessons') },
+    exam2: { title: 'setExam2', text: 'setExam2Text', items: () => Q.exam2, access: placeAccess('exam2') },
+    exam3: { title: 'setExam3', text: 'setExam3Text', isNew: true, items: () => Q.exam3, access: placeAccess('exam3') },
+    exam: { title: 'setExam', text: 'setExamText', items: () => Q.exam, access: placeAccess('exam') },
+    genai: { title: 'setGenai', text: 'setGenaiText', items: () => Q.genai, access: placeAccess('genai') },
     base: { title: 'setBase', text: 'setBaseText', items: () => Q.base, access: baseAccess(0) },
     hard: { title: 'setHard', text: 'setHardText', items: () => Q.hard, access: baseAccess(1) },
     oss: { title: 'setOss', text: 'setOssText', items: () => Q.bank(Q.bankView().c), access: bankAccess },
-    topic: { title: 'setTopic', text: 'setTopicText', items: (lesson) => Q.forLesson(lesson), access: null },
-    mistakes: { title: 'setMistakes', text: 'setMistakesText', items: () => collectMistakes(), access: memoryAccess('mistakes') },
+    topic: { title: 'setTopic', text: 'setTopicText', items: (lesson) => Q.forLesson(lesson), access: topicAccess },
+    mistakes: { title: 'setMistakes', text: 'setMistakesText', items: () => collectMistakes(), access: placeAccess('mistakes') },
   };
 
   const localItems = () => ['lessons', 'exam2', 'exam3', 'exam', 'genai', 'base', 'hard'].flatMap((id) => Q[id]);
@@ -61,15 +82,47 @@
       const status = Q.status(q);
       return (!v.topic || q.topic === v.topic) && (!v.level || q.level === v.level) && (!v.part || q.part === v.part) && (v.mode === 'all' || (v.mode === 'new' ? !status : status === 'n'));
     });
-    if (v.pos >= state.list.length || v.pos < 0) v.pos = 0;
   };
-  const ask = () => {
-    const q = state.list[state.view.pos];
-    state.done = false;
-    state.chosen = new Set();
-    state.order = q ? (q.kind === 'bank' ? q.options.map((_, i) => i) : App.shuffle(q.options.map((_, i) => i))) : [];
+  const startAt = () => {
+    const { key, pos } = state.view;
+    if (!key) return state.list[pos] ? pos : 0;
+    const from = state.items.findIndex((q) => q.key === key);
+    const later = new Set(from < 0 ? [] : state.items.slice(from));
+    return Math.max(0, state.list.findIndex((q) => later.has(q)));
   };
-  const persist = () => state.access.write(state.view);
+  const persist = () => {
+    const { pos } = state.feed;
+    Object.assign(state.view, { pos, key: state.list[pos]?.key || '' });
+    state.access.write(state.view);
+  };
+  const buildFeed = (pos) => {
+    const { id, items, list, view } = state;
+    state.feed = App.feed.create({
+      list,
+      pos,
+      past: true,
+      topicName,
+      status: () => {
+        const s = Q.score(items);
+        return t('feedStatus', { r: s.right, w: s.wrong });
+      },
+      emptyText: () => t(view.mode === 'bad' || id === 'mistakes' ? 'noMistakes' : 'nothingLeft'),
+      onMove: persist,
+      onAnswer(q, card) {
+        Q.record(q, q.kind === 'bank' ? [...card.chosen][0] : card.result);
+        if (id !== 'mistakes') mistakes = null;
+        paintScore();
+      },
+    });
+  };
+  const rebuild = () => {
+    filterItems();
+    App.feed.close();
+    buildFeed(0);
+    persist();
+    paint();
+    App.feed.settle();
+  };
 
   const option = (value, label, selected) => `<option value="${esc(value)}"${String(value) === String(selected) ? ' selected' : ''}>${esc(label)}</option>`;
   const select = (name, label, options) => `<label><span>${esc(label)}</span><select data-filter="${name}">${options}</select></label>`;
@@ -92,52 +145,6 @@
     return group && state?.id === 'lessons' ? Data.groupTitle(group) : App.dict(topic);
   };
 
-  const optionHtml = (q, index, n) => {
-    const o = q.options[index];
-    const letter = q.kind === 'base' ? n + 1 : LETTERS[n];
-    const body = `<span class="letter">${letter}</span><span class="otext">${Q.optionText(q, o)}`;
-    const checked = state.chosen.has(index);
-    if (!state.done) {
-      if (q.kind === 'base') return `<button class="opt" data-choose="${index}">${body}</span></button>`;
-      return `<label class="opt"><input type="${q.kind === 'bank' ? 'radio' : 'checkbox'}" name="opt" data-choose="${index}"${checked ? ' checked' : ''}>${body}</span></label>`;
-    }
-    const good = q.kind === 'multi' ? checked === o.ok : true;
-    const cls = o.ok ? (q.kind === 'multi' && !checked ? 'ok miss' : 'ok') : checked ? 'no' : '';
-    const verdict = q.kind === 'multi' ? t(o.ok ? (good ? 'optRightPicked' : 'optRightMissed') : checked ? 'optWrongPicked' : 'optWrongSkipped') : o.ok ? t('optRight') : checked ? t('optWrong') : '';
-    const why = o.why ? `<small>${verdict ? `<b>${esc(verdict)}</b> ` : ''}${rich(pick(o.why))}</small>` : verdict ? `<small><b>${esc(verdict)}</b></small>` : '';
-    return `<div class="opt done ${cls}">${body}${why}</span></div>`;
-  };
-
-  const bankExplain = (q) => {
-    const chosen = [...state.chosen][0];
-    const right = chosen === q.answer;
-    const part = right ? '' : Q.whyNot(q, chosen);
-    const useRu = App.lang === 'ru' && q.ru;
-    const main = useRu ? `<p>${Q.inline(q.ru)}</p>` : Q.markdown(q.en || q.ru);
-    const other = useRu ? q.en : q.en && q.ru;
-    return `${right ? '' : `<div class="mine"><b>${esc(t('whyNot', { l: LETTERS[chosen] }))}</b><br>${part ? Q.inline(part) : esc(t('compare'))}</div>`}<div class="right"><b>${esc(t('review'))}${App.badge(useRu ? 'ru' : 'en')}</b>${main}</div>${q.fixed ? `<p>${esc(t('fixedNote'))}</p>` : ''}${other ? `<details><summary>${esc(t(useRu ? 'originalEn' : 'reviewRu'))}</summary>${useRu ? Q.markdown(other) : `<p>${Q.inline(other)}</p>`}</details>` : ''}`;
-  };
-  const verdictHtml = (q) => {
-    const status = state.result;
-    const count = q.options.filter((o) => o.ok).length;
-    const title = q.kind === 'multi' ? `${t(status ? 'allRight' : 'hasMistake')} ${t('rightCount', { n: count })}` : q.kind === 'bank' ? `${t(status ? 'right' : 'wrong')} ${t('rightAnswer', { l: LETTERS[q.answer] })}` : t(state.gaveUp ? 'answerReview' : status ? 'right' : 'wrong');
-    const body = q.kind === 'bank' ? bankExplain(q) : `${App.block(pick(q.sum))}${App.pre(q.solution)}`;
-    const links = q.links.length ? `<p class="srcs">${q.links.map((u, i) => App.outLink(u, esc(t('sourceN', { n: i + 1 })))).join(' ')}</p>` : '';
-    const lesson = q.lesson && Data.byId.has(q.lesson) ? `<p><b>${esc(t('lesson'))}:</b> ${App.lessonLink(q.lesson)}</p>` : '';
-    return `<div class="verdict ${status ? 'good' : 'bad'}"><h2 tabindex="-1">${esc(title)}</h2>${body}${links}${lesson}</div>`;
-  };
-  const cardHtml = () => {
-    const q = state.list[state.view.pos];
-    if (!q) return `<section class="panel qcard"><h2 tabindex="-1">${esc(t(state.view.mode === 'bad' || state.id === 'mistakes' ? 'noMistakes' : 'nothingLeft'))}</h2></section>`;
-    const text = q.kind === 'bank' ? `<div class="bigq bank" lang="en" tabindex="-1">${Q.markdown(q.q)}</div>` : `<h2 class="bigq" tabindex="-1">${rich(pick(q.q))}</h2>`;
-    const hint = q.kind === 'multi' && !state.done ? `<p class="muted">${esc(t('pickAll'))}</p>` : '';
-    const giveUp = q.kind === 'base' && !state.done ? `<button data-quiz="giveup">${esc(t('showAnswer'))}</button>` : '';
-    const check = q.kind !== 'base' && !state.done ? `<button class="primary" data-quiz="check"${q.kind === 'bank' && !state.chosen.size ? ' disabled' : ''}>${esc(t('check'))}</button>` : '';
-    const nextClass = state.done || q.kind === 'base' ? 'primary' : '';
-    return `<section class="panel qcard"><div class="qmeta"><span>${state.view.pos + 1} / ${state.list.length}</span><span class="tag lilac">${esc(topicName(q.topic))}</span><span class="tag sand">${esc(Q.levelName(q.level))}</span>${q.fixed ? `<span class="tag">${esc(t('fixed'))}</span>` : ''}${Q.isUnverified(q) ? `<span class="tag orange">${esc(t('unverified'))}</span>` : ''}${App.badge(q.lang)}</div>
-${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc(t('options'))}">${state.order.map((index, n) => optionHtml(q, index, n)).join('')}</div>${state.done ? verdictHtml(q) : ''}</section>
-<div class="nextbar"><button data-quiz="prev">${icons.back}<span>${esc(t('back'))}</span></button>${giveUp}${check}<button class="${nextClass}" data-quiz="next"><span>${esc(t('next'))}</span>${icons.next}</button></div>`;
-  };
   const scoreHtml = () => {
     const s = Q.score(state.items);
     const rows = topicsOf(state.items)
@@ -146,68 +153,33 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
         return `<li><span>${esc(topicName(topic))}</span>${App.bar(x.right, x.total)}<b>${x.right} / ${x.total}</b></li>`;
       })
       .join('');
-    return `<section class="panel"><h2>${esc(t('scoreByTopic'))}</h2><p><b>${esc(t('answered', { a: s.right + s.wrong, n: s.total, r: s.right, w: s.wrong }))}</b></p><ul class="scores">${rows}</ul>${state.id === 'mistakes' ? '' : `<p><button data-quiz="reset">${esc(t('resetSet'))}</button></p>`}</section>`;
+    const open = App.$('#score details')?.open ? ' open' : '';
+    return `<details class="panel"${open}><summary>${esc(t('answered', { a: s.right + s.wrong, n: s.total, r: s.right, w: s.wrong }))}</summary><h2>${esc(t('scoreByTopic'))}</h2><ul class="scores">${rows}</ul>${state.id === 'mistakes' ? '' : `<p><button data-quiz="reset">${esc(t('resetSet'))}</button></p>`}</details>`;
   };
-  const paint = (scroll) => {
-    const runner = App.$('#runner');
-    if (!runner) return;
+  const paintScore = () => (App.$('#score').innerHTML = scoreHtml());
+  const paint = () => {
     App.$('#filters').innerHTML = filtersHtml();
-    runner.innerHTML = cardHtml();
-    App.$('#score').innerHTML = scoreHtml();
-    if (!scroll) return;
-    App.$('.qcard')?.scrollIntoView({ block: 'start' });
-    App.$('.qcard .bigq, .qcard h2')?.focus({ preventScroll: true });
-  };
-
-  const finish = () => {
-    const q = state.list[state.view.pos];
-    if (!q || state.done) return;
-    if (q.kind === 'bank') {
-      const chosen = [...state.chosen][0];
-      if (chosen === undefined) return;
-      state.result = chosen === q.answer;
-      Q.record(q, chosen);
-    } else if (q.kind === 'multi') {
-      state.result = q.options.every((o, i) => o.ok === state.chosen.has(i));
-      Q.record(q, state.result);
-    } else {
-      state.result = state.chosen.has(0);
-      state.gaveUp = !state.chosen.size;
-      Q.record(q, state.result);
-    }
-    state.done = true;
-    if (state.id !== 'mistakes') mistakes = null;
-    paint();
-    App.$('.verdict')?.scrollIntoView({ block: 'nearest' });
-    App.$('.verdict h2')?.focus({ preventScroll: true });
-  };
-  const move = (delta) => {
-    if (!state.list.length) return;
-    const q = state.list[state.view.pos];
-    const at = state.view.pos;
-    if (state.done && state.view.mode !== 'all') {
-      filterItems();
-      const stays = state.list.indexOf(q);
-      state.view.pos = stays >= 0 ? stays + delta : delta > 0 ? at : at - 1;
-    } else state.view.pos = at + delta;
-    if (state.list.length) state.view.pos = (state.view.pos + state.list.length) % state.list.length;
-    else state.view.pos = 0;
-    persist();
-    ask();
-    paint(true);
+    paintScore();
+    App.feed.open(state.feed);
   };
 
   const openSet = async (id, args, main, previous) => {
     const set = SETS[id];
     const topicLesson = id === 'topic' ? Data.byId.get(args[0]) : null;
-    const path = [id, ...args].join('/');
+    const path = topicLesson ? `topic/${args[0]}` : id;
+    const asked = Math.max(0, (parseInt(args[1], 10) || 1) - 1);
     const kept = previous?.path === path ? previous : null;
     if (id === 'mistakes' && !kept) mistakes = null;
     const title = topicLesson ? `${t('setTopic')}: ${Data.view(topicLesson).t}` : t(set.title);
     const backTo = topicLesson ? topicLesson.id + '/' + Data.view(topicLesson).steps.length : 'practice';
-    main.innerHTML = `<div class="page narrow withbar"><a class="crumblink" href="#/${backTo}">${icons.back}${esc(topicLesson ? Data.view(topicLesson).t : t('nav_practice'))}</a><header class="pagehead"><h1 tabindex="-1">${esc(title)}</h1><p>${esc(t(set.text))}</p></header><div id="filters"></div><div id="runner"><p class="muted">${esc(t('loading'))}</p></div><div id="score"></div>${id === 'oss' ? licenseHtml() : ''}</div>`;
+    main.innerHTML = `<div class="page narrow withbar"><a class="crumblink" href="#/${backTo}">${icons.back}${esc(topicLesson ? Data.view(topicLesson).t : t('nav_practice'))}</a><header class="pagehead"><h1 tabindex="-1">${esc(title)}</h1><p>${esc(t(set.text))}</p></header><div id="filters"></div><div id="score"></div><div id="runner"><p class="muted">${esc(t('loading'))}</p></div>${id === 'oss' ? licenseHtml() : ''}</div>`;
     if (kept) {
       state = kept;
+      if (topicLesson && state.items[asked] !== state.list[state.feed.pos]) {
+        state.view = { ...EMPTY };
+        filterItems();
+        buildFeed(state.list[asked] ? asked : 0);
+      }
       paint();
       return title;
     }
@@ -220,14 +192,13 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
       return title;
     }
     if (App.route !== token) return title;
-    const access = set.access || memoryAccess(`topic-${args[0]}`);
-    state = { id, path, items, access, view: access.read() };
+    state = { id, path, items, access: set.access, view: set.access.read() };
     if (!MODES.includes(state.view.mode) || id === 'mistakes') state.view.mode = 'all';
     if (state.view.topic && !items.some((q) => q.topic === state.view.topic)) state.view.topic = '';
-    if (id === 'topic') Object.assign(state.view, { topic: '', level: 0, mode: 'all', pos: Math.max(0, (parseInt(args[1], 10) || 1) - 1) });
+    if (topicLesson) state.view.pos = asked;
     filterItems();
+    buildFeed(startAt());
     persist();
-    ask();
     paint();
     return title;
   };
@@ -259,18 +230,6 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
     return t('nav_practice');
   };
 
-  const choose = (index) => {
-    const q = state.list[state.view.pos];
-    if (!q || state.done) return;
-    if (q.kind === 'multi') {
-      state.chosen.has(index) ? state.chosen.delete(index) : state.chosen.add(index);
-    } else state.chosen = new Set([index]);
-    if (q.kind === 'base') return finish();
-    App.$$('input[data-choose]').forEach((input) => (input.checked = state.chosen.has(+input.dataset.choose)));
-    const check = App.$('[data-quiz="check"]');
-    if (check) check.disabled = q.kind === 'bank' && !state.chosen.size;
-  };
-
   App.practice = {
     reload() {
       Q.reload();
@@ -278,6 +237,7 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
     },
     restart() {
       state = null;
+      App.mock.leave();
     },
   };
   App.sections.practice = {
@@ -285,66 +245,47 @@ ${text}${App.pre(q.code)}${hint}<div class="opts" role="group" aria-label="${esc
       const [id, ...rest] = args;
       const previous = state;
       state = null;
+      App.feed.close();
       if (id === 'mock') return App.mock.render(rest, main);
+      App.mock.leave();
       if (id === 'topic' && !Data.byId.has(rest[0])) return hub(main);
       if (!Object.hasOwn(SETS, id || '')) return hub(main);
       return openSet(id, rest, main, previous);
     },
+    settle: App.feed.settle,
     leave() {
       state = null;
+      App.feed.close();
       App.mock.leave();
     },
-    click(target, e) {
-      if (App.route.args[0] === 'mock') return App.mock.click(target, e);
-      if (!state) return;
-      const action = target.closest('[data-quiz]');
-      const button = target.closest('button[data-choose]');
-      if (button) return choose(+button.dataset.choose);
-      if (!action) return;
-      const run = { prev: () => move(-1), next: () => move(1), check: finish, giveup: finish };
-      if (run[action.dataset.quiz]) return run[action.dataset.quiz]();
-      App.confirmTap(action, () => {
+    click(target) {
+      if (App.route.args[0] === 'mock') return App.mock.click(target);
+      if (!state || App.feed.click(target)) return;
+      const reset = target.closest('[data-quiz="reset"]');
+      if (!reset) return;
+      App.confirmTap(reset, () => {
         Q.clear(state.items);
-        state.view.pos = 0;
-        filterItems();
-        persist();
-        ask();
-        paint();
+        rebuild();
       });
     },
     change(target) {
       if (App.route.args[0] === 'mock') return App.mock.change(target);
       if (!state) return;
-      if (target.dataset.choose !== undefined) return choose(+target.dataset.choose);
       const name = target.dataset.filter;
       if (!name) return;
-      state.view.pos = 0;
       if (name === 'bank') {
-        Q.bankView().c = +target.value;
-        state.view.topic = '';
-        persist();
+        Object.assign(Q.bankView(), { c: +target.value, s: '', p: 0 });
+        Q.saveBank();
         state = null;
         return App.render({ keepScroll: true });
       }
       state.view[name] = ['level', 'part'].includes(name) ? +target.value : target.value;
-      filterItems();
-      persist();
-      ask();
-      paint();
+      rebuild();
       App.$(`[data-filter="${name}"]`)?.focus();
     },
     key(e) {
       if (App.route.args[0] === 'mock') return App.mock.key(e);
-      if (!state?.list.length) return false;
-      const q = state.list[state.view.pos];
-      if (e.key === 'ArrowRight') move(1);
-      else if (e.key === 'ArrowLeft') move(-1);
-      else if (/^[1-4]$/.test(e.key) && !state.done) choose(state.order[+e.key - 1]);
-      else if (e.key === 'Enter' && !e.target.closest('button,a,summary')) {
-        if (state.done) move(1);
-        else if (q.kind === 'multi' || (q.kind === 'bank' && state.chosen.size)) finish();
-      } else return false;
-      return true;
+      return App.feed.key(e);
     },
   };
 

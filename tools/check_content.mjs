@@ -155,6 +155,14 @@ if (ctx.VIDEOS) {
   counts.videos = ctx.VIDEOS.length;
   ctx.VIDEOS.forEach((v, i) => (l3(`videos[${i}].note`, v.note), urls(`videos[${i}]`, [v.url])));
 }
+load("js/i18n.js", true);
+for (const [key, entry] of Object.entries(ctx.I18N || {})) {
+  if (!Array.isArray(entry) || entry.length !== LANGS.length || entry.some((v) => typeof v !== "string" || !v.trim())) fail(`i18n.${key}`, "needs ru, en, de");
+}
+for (const file of fs.readdirSync(path.join(app, "js")).filter((f) => f !== "i18n.js")) {
+  const code = fs.readFileSync(path.join(app, "js", file), "utf8");
+  for (const [, key] of code.matchAll(/\bt\('(\w+)'/g)) if (!ctx.I18N?.[key]) fail(`js/${file}`, `no string ${key}`);
+}
 const onDisk = (where, file) => fs.existsSync(path.join(app, file)) || fail(where, `missing file ${file}`);
 const page = fs.readFileSync(path.join(app, "index.html"), "utf8");
 const pageFiles = [...page.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]);

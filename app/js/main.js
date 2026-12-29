@@ -90,6 +90,7 @@
       else if (scrollY > 0) $('.stage')?.scrollIntoView({ block: 'start' });
       if (lastPath) $(sameItem ? '#steptitle' : 'h1', main)?.focus({ preventScroll: true });
     }
+    App.sections[token.section].settle?.();
     lastSection = token.section;
     lastPath = path;
   };
@@ -225,7 +226,7 @@ ${standalone ? '' : `<h2>${esc(t('installTitle'))}</h2><p>${esc(t('installText')
   };
   const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const TEXT_KEYS = { dbxlang: /^(ru|en|de)$/, dbxtheme: /^(light|dark)$/, dbxivlang: /^(ru|en|de)$/, dbxlast: /^[a-z]+\/\d+$/ };
-  const MAP_KEYS = ['dbxquiz1', 'dbxseen', 'dbxexam1', 'dbxoss1', 'dbxoss1f', 'dbxiv', 'dbxplan', 'dbxmock'];
+  const MAP_KEYS = ['dbxquiz1', 'dbxseen', 'dbxexam1', 'dbxoss1', 'dbxoss1f', 'dbxiv', 'dbxplan', 'dbxmock', 'dbxfeed'];
   const mergeValue = (key, incoming) => {
     const current = store.map(key);
     if (key === 'dbxmock') return App.mock.merge(current, incoming);
