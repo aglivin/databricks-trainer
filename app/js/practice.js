@@ -3,6 +3,7 @@
   const { esc, t, icons } = App;
   const Data = App.data;
   const Q = App.questions;
+  const PRO_BANK = 0;
   const MODES = ['all', 'new', 'bad'];
   const EMPTY = { topic: '', level: 0, mode: 'all', pos: 0, part: 0, key: '' };
   let state = null;
@@ -46,6 +47,11 @@
       Q.saveBank();
       writePlace(bankPlace(), v);
     },
+  };
+  const switchBank = (index) => {
+    if (!Q.BANKS[index] || index === Q.bankView().c) return;
+    Object.assign(Q.bankView(), { c: index, s: '', p: 0 });
+    Q.saveBank();
   };
   const topicAccess = {
     read: () => ({ ...EMPTY }),
@@ -165,6 +171,10 @@
 
   const openSet = async (id, args, main, previous) => {
     const set = SETS[id];
+    if (id === 'oss' && args.length) {
+      switchBank(+args[0]);
+      history.replaceState(null, '', '#/practice/oss');
+    }
     const topicLesson = id === 'topic' ? Data.byId.get(args[0]) : null;
     const path = topicLesson ? `topic/${args[0]}` : id;
     const asked = Math.max(0, (parseInt(args[1], 10) || 1) - 1);
@@ -207,15 +217,16 @@
 
   const setCard = (id) => {
     const set = SETS[id];
-    if (id === 'oss') {
-      const answered = Q.bankAnswered();
-      const total = Q.BANKS.reduce((n, b) => n + b[1], 0);
-      return card('oss', t(set.title), t(set.text), answered, total, t('answeredOf', { n: answered, total }), 'en');
-    }
+    if (id === 'oss') return bankCard('oss', t(set.title), t(set.text), Q.bankAnswered(), Q.BANKS.reduce((n, b) => n + b[1], 0));
     const items = set.items();
     if (!items.length) return '';
     const s = Q.score(items);
     return card(id, t(set.title), t(set.text), s.right, s.total, t('rightOf', { n: s.right, total: s.total }), items[0].lang, set.isNew);
+  };
+  const bankCard = (path, title, text, answered, total) => card(path, title, text, answered, total, t('answeredOf', { n: answered, total }), 'en');
+  const proBankCard = () => {
+    const total = Q.BANKS[PRO_BANK][1];
+    return bankCard(`oss/${PRO_BANK}`, t('setProBank', { n: total }), t('setProBankText'), Q.bankAnswered(PRO_BANK), total);
   };
   const card = (id, title, text, value, total, foot, lang, isNew) =>
     `<a class="panel card" href="#/practice/${id}"><h3>${esc(title)}${isNew ? ` <i class="new">${esc(t('new'))}</i>` : ''}${App.badge(lang)}</h3><p>${esc(text)}</p>${App.bar(value, total)}<p class="cardfoot"><span>${esc(foot)}</span>${icons.next}</p></a>`;
@@ -224,9 +235,9 @@
     const wrong = localItems().filter((q) => Q.status(q) === 'n').length;
     const mock = App.mock.info();
     main.innerHTML = `<div class="page"><header class="pagehead"><h1 tabindex="-1">${esc(t('practiceTitle'))}</h1><p>${esc(t('practiceLead'))}</p></header>
-<div class="cards two"><a class="panel card accent" href="#/practice/mock"><h3>${esc(t('mockTitle'))}</h3><p>${esc(t('mockLead', { n: mock.questions, m: mock.minutes }))}</p><p class="cardfoot"><span>${esc(mock.active ? t('mockActive') : mock.last ? t('mockLast', { p: mock.last }) : t('start'))}</span>${icons.next}</p></a>
-<a class="panel card hotcard" href="#/practice/mistakes"><h3>${esc(t('setMistakes'))}</h3><p>${esc(t('setMistakesText'))}</p><p class="cardfoot"><span>${esc(t('mistakesN', { n: wrong }))}${Q.bankAnswered() ? ` + ${esc(t('bankWord'))}` : ''}</span>${icons.next}</p></a></div>
-<div class="sechead"><h2>${esc(t('setsTitle'))}</h2></div><div class="cards">${['lessons', 'exam2', 'exam3', 'exam', 'genai', 'base', 'hard', 'oss'].map(setCard).join('')}</div>${licenseHtml()}</div>`;
+<div class="sechead"><h2>Data Engineer Professional</h2></div><div class="cards"><a class="panel card accent" href="#/practice/mock"><h3>${esc(t('mockTitle'))}</h3><p>${esc(t('mockLead', { n: mock.questions, m: mock.minutes }))}</p><p class="cardfoot"><span>${esc(mock.active ? t('mockActive') : mock.last ? t('mockLast', { p: mock.last }) : t('start'))}</span>${icons.next}</p></a>${setCard('exam2')}${proBankCard()}</div>
+<div class="cards"><a class="panel card hotcard" href="#/practice/mistakes"><h3>${esc(t('setMistakes'))}</h3><p>${esc(t('setMistakesText'))}</p><p class="cardfoot"><span>${esc(t('mistakesN', { n: wrong }))}${Q.bankAnswered() ? ` + ${esc(t('bankWord'))}` : ''}</span>${icons.next}</p></a></div>
+<div class="sechead"><h2>${esc(t('otherSets'))}</h2></div><div class="cards">${['lessons', 'exam3', 'exam', 'genai', 'base', 'hard', 'oss'].map(setCard).join('')}</div>${licenseHtml()}</div>`;
     return t('nav_practice');
   };
 
@@ -274,8 +285,7 @@
       const name = target.dataset.filter;
       if (!name) return;
       if (name === 'bank') {
-        Object.assign(Q.bankView(), { c: +target.value, s: '', p: 0 });
-        Q.saveBank();
+        switchBank(+target.value);
         state = null;
         return App.render({ keepScroll: true });
       }

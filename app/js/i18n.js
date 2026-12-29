@@ -113,7 +113,9 @@ window.I18N = {
 
   practiceTitle: ['Практика', 'Practice', 'Übungen'],
   practiceLead: ['Все наборы вопросов, пробный экзамен и ваши ошибки. Ответ и разбор видны сразу. Результаты хранятся в этом браузере.', 'All question sets, a mock exam and your mistakes. You see the answer and the review at once. Results stay in this browser.', 'Alle Fragensets, eine Probeprüfung und deine Fehler. Antwort und Erklärung siehst du sofort. Die Ergebnisse bleiben in diesem Browser.'],
-  setsTitle: ['Наборы вопросов', 'Question sets', 'Fragensets'],
+  otherSets: ['Другие наборы', 'Other sets', 'Weitere Sets'],
+  setProBank: ['Банк Professional: {n} вопросов', 'Professional bank: {n} questions', 'Fragenbank Professional: {n} Fragen'],
+  setProBankText: ['Вопросы на английском, один верный ответ. Источник: kengio, MIT.', 'Questions in English, one correct answer. Source: kengio, MIT.', 'Fragen auf Englisch, eine richtige Antwort. Quelle: kengio, MIT.'],
   setLessons: ['Вопросы новых уроков', 'New lesson questions', 'Fragen der neuen Lektionen'],
   setLessonsText: ['По 4 вопроса к каждому новому уроку. Верных вариантов от 0 до 4.', '4 questions for each new lesson. 0 to 4 options are correct.', '4 Fragen zu jeder neuen Lektion. 0 bis 4 Optionen sind richtig.'],
   setExam: ['Экзамен 1: от 0 до 4 верных', 'Exam 1: 0 to 4 correct', 'Prüfung 1: 0 bis 4 richtig'],

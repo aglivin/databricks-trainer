@@ -1,4 +1,4 @@
-const VERSION = 'b19364e4685c';
+const VERSION = '2a8d56da5849';
 const PREFIX = 'dbx-trainer-';
 const CACHE = PREFIX + VERSION;
 const CORE = [
