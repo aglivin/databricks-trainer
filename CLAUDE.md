@@ -20,6 +20,7 @@
 | js/core.js, js/i18n.js | экранирование, localStorage, иконки, toast; строки интерфейса `[ru, en, de]` |
 | js/data.js, js/questions.js | собирают уроки и вопросы из файлов данных, пишут прогресс |
 | js/scene.js, js/learn.js | изометрические схемы, страница урока |
+| js/feed.js | лента вопросов: карточки `section.qcard` с `data-key`, ответ по клику, подгрузка по 20, место в ленте |
 | js/interview.js, js/practice.js, js/mock.js | интервью, наборы вопросов, пробный экзамен |
 | js/blueprints.js, js/certs.js, js/sheets.js | архитектуры, сертификаты, справочник |
 | js/theory.js, js/base-questions.js | старая теория (13 разделов) и базовый тест (59 вопросов) |
@@ -38,7 +39,7 @@
 Файлы `app/interview.js`, `app/certs.js`, `app/blueprints.js` это данные. Файлы с теми же именами в `app/js/` это код.
 
 ## Не сломать
-- Прогресс в localStorage: `dbxquiz1`, `dbxseen`, `dbxexam1` (ключ это первые 70 символов вопроса), `dbxoss1`, `dbxoss1f`, `dbxiv`, `dbxplan`, `dbxmock`, `dbxmockh`. Не менять ключи, id и начало вопросов.
+- Прогресс в localStorage: `dbxquiz1`, `dbxseen`, `dbxexam1` (ключ это первые 70 символов вопроса), `dbxoss1`, `dbxoss1f`, `dbxiv`, `dbxplan`, `dbxmock`, `dbxmockh`, `dbxfeed` (место и фильтры каждого набора). Не менять ключи, id и начало вопросов.
 - Варианты в exam*.js перемешиваются: в объяснениях нельзя писать «вариант A». В q0–q5 порядок постоянный.
 - Банк взят из github.com/kengio/databricks-certification-study-guide (MIT). Лицензия и ссылка должны остаться.
 - Ответы наборов q1, q3, q4, q5 никто не сверял с документацией.

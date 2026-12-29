@@ -82,11 +82,17 @@
     return mistakes;
   };
 
+  const matches = (q, v) => (!v.topic || q.topic === v.topic) && (!v.level || q.level === v.level) && (!v.part || q.part === v.part);
+  const dropStaleFilters = (items, view) => {
+    if (!items.some((q) => q.topic === view.topic)) view.topic = '';
+    if (!items.some((q) => q.level === view.level)) view.level = 0;
+    if (!items.some((q) => matches(q, view))) Object.assign(view, { topic: '', level: 0, part: 0 });
+  };
   const filterItems = () => {
     const v = state.view;
     state.list = state.items.filter((q) => {
       const status = Q.status(q);
-      return (!v.topic || q.topic === v.topic) && (!v.level || q.level === v.level) && (!v.part || q.part === v.part) && (v.mode === 'all' || (v.mode === 'new' ? !status : status === 'n'));
+      return matches(q, v) && (v.mode === 'all' || (v.mode === 'new' ? !status : status === 'n'));
     });
   };
   const startAt = () => {
@@ -112,7 +118,10 @@
         const s = Q.score(items);
         return t('feedStatus', { r: s.right, w: s.wrong });
       },
-      emptyText: () => t(view.mode === 'bad' || id === 'mistakes' ? 'noMistakes' : 'nothingLeft'),
+      emptyText: () => {
+        const noMistakes = id === 'mistakes' ? !items.length : view.mode === 'bad' && !items.some((q) => Q.status(q) === 'n');
+        return t(noMistakes ? 'noMistakes' : 'nothingLeft');
+      },
       onMove: persist,
       onAnswer(q, card) {
         Q.record(q, q.kind === 'bank' ? [...card.chosen][0] : card.result);
@@ -204,7 +213,7 @@
     if (App.route !== token) return title;
     state = { id, path, items, access: set.access, view: set.access.read() };
     if (!MODES.includes(state.view.mode) || id === 'mistakes') state.view.mode = 'all';
-    if (state.view.topic && !items.some((q) => q.topic === state.view.topic)) state.view.topic = '';
+    dropStaleFilters(items, state.view);
     if (topicLesson) state.view.pos = asked;
     filterItems();
     buildFeed(startAt());
