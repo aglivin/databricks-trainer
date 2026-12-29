@@ -1,6 +1,6 @@
 # Правки в вопросах
 
-Проверено 246 вопросов: EXAM 48, GENAI 42, PRO 52, HARD 104. Исправлено 13. Тексты вопросов не менялись, ключи прогресса прежние.
+Проверено 246 вопросов: EXAM 48, GENAI 42, PRO 52, HARD 104. Исправлено 21. Первые 70 знаков вопросов не менялись, ключи прогресса прежние.
 
 | Вопрос | Что было неверно | Правка | Источник |
 |---|---|---|---|
@@ -17,8 +17,106 @@
 | PRO: Materialized view каждый раз пересчитывается полностью | EXPLAIN проверяет только пригодность запроса, а не выбор cost model | Добавлено событие planning_information | https://docs.databricks.com/aws/en/ldp/incremental-refresh |
 | EXAM: В плане запроса есть узел BatchEvalPython | С Runtime 19 обычный Python UDF по умолчанию идёт через Arrow | Дополнено объяснение | https://docs.databricks.com/aws/en/release-notes/runtime/19 |
 | EXAM: Команда хочет запретить значения вроде pii = yes | В CREATE GOVERNED TAG значения без кавычек, это ошибка синтаксиса | Значения в кавычках | https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag |
+| PRO: UDF вычитает среднее по колонке. Результат меняется от запуска к запуску. Почему? | Третий верный вариант это исправление, а не причина | Вопрос: Результат меняется от запуска к запуску. Почему и как исправить? | https://docs.databricks.com/aws/en/udf/pandas |
+| PRO: Какие ограничения есть у автоматического Change Data Feed? | Не названо исключение для ABAC EXCEPT | Почему 3: Исключение: кого ABAC-политика освобождает через EXCEPT. | https://docs.databricks.com/aws/en/tables/features/change-data-feed |
+| PRO: Данные нужны раз в 15 минут. Сейчас поток 24/7 на classic. Что снизит цену без нарушения требования? | В режиме standard 15 минут не гарантированы | Вариант 1: availableNow каждые 10 минут на serverless (performance-optimized) (верно). Платите за работу. В режиме standard старт занимает 4-6 минут. | https://docs.databricks.com/aws/en/jobs/run-serverless-jobs |
+| PRO: Клиента удалили из silver по GDPR. Где ещё могут остаться его данные? | Одного VACUUM мало при deletion vectors | Почему 1: Доступны через time travel. С deletion vectors сначала REORG … APPLY (PURGE). | https://docs.databricks.com/aws/en/tables/features/deletion-vectors |
+| PRO: Сервис загрузки должен писать только в prod.bronze. Какие права лишние? | MODIFY работает только вместе с SELECT | Вариант 4: SELECT, MODIFY и CREATE TABLE на схеме bronze (неверно). Это и есть его работа. MODIFY требует и SELECT. | https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts |
+| PRO: Что нужно определить первым при создании таблицы фактов? | Bloom filter index существует, но устарел | Почему 4: Обычных индексов в Delta нет, Bloom filter index устарел. | https://docs.databricks.com/aws/en/optimizations/bloom-filters |
+| PRO: Компания включила Private Link для интерфейса и compute. Какие риски это закрыло полностью? | Egress-политика действует только на serverless | Почему 2: Закрывает egress-политика на serverless и firewall в VPC на classic. | https://docs.databricks.com/aws/en/security/network/serverless-network-security/network-policies |
+| PRO: Нужно узнать через 30 секунд, что поток остановился. Что подходит? | **Неверный ключ.** Уведомление о backlog не успевает за 30 секунд; Не названа граница: listener живёт на driver; Суть следует за новым ключом | Ключ и вариант 2: Уведомление job о росте backlog потока (неверно). Backlog усредняют за 10 минут, и это задержка, а не остановка.; почему 4: onQueryTerminated приходит сразу. Если упал сам driver, нужен внешний контроль.; суть: System tables для анализа, listener для реакции за секунды. | https://docs.databricks.com/aws/en/jobs/notifications и https://docs.databricks.com/aws/en/structured-streaming/stream-monitoring |
+
+## Банк, набор q0 (Professional)
+
+Исправлено 80 из 276 вопросов, у 3 был неверный ключ. У 0m1-18 и 0p01-19 буква прежняя, но верный ответ под ней другой. Номера вопросов и порядок вариантов прежние.
+
+| Вопрос | Что было неверно | Правка | Источник |
+|---|---|---|---|
+| 0m1-1 | Вариант C тоже работал: addNewColumns это режим по умолчанию | Вариант C: `cloudFiles.schemaEvolutionMode = none` with `mergeSchema = true`; объяснения RU и EN | https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema |
+| 0m1-4 | mode = PERMISSIVE и badRecordsPath это рабочие настройки Auto Loader | Объяснения RU и EN | https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema |
+| 0m1-5 | Не было разбора EN | Добавлено объяснение EN | https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html |
+| 0m1-7 | Настройка enableLowShuffle названа несуществующей | Объяснения RU и EN | https://www.databricks.com/blog/2021/09/08/announcing-public-preview-of-low-shuffle-merge.html и https://docs.databricks.com/aws/en/optimizations/low-shuffle-merge |
+| 0m1-8 | Вопрос «как исправить» допускал и вариант A | Уточнён текст вопроса; объяснения RU и EN | https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html |
+| 0m1-10 | Не учтены deletion vectors | Объяснения RU и EN | https://docs.databricks.com/aws/en/tables/operations/vacuum |
+| 0m1-11 | EN: append без watermark якобы отбрасывает данные, а запрос не запустится | Объяснения RU и EN | https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html |
+| 0m1-14 | Ключ rescuedDataColumn: битый JSON туда не попадает | **Ключ C → B**; объяснения RU и EN | https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema |
+| 0m1-15 | startingVersion включительна: последняя версия пришла бы второй раз | Вариант A: Read with `option("readChangeFeed", "true").option("startingVersion", last_processed_version + 1)`; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/features/change-data-feed |
+| 0m1-16 | EN: delta.isolationLevel назван несуществующим | Объяснение EN | https://docs.databricks.com/aws/en/optimizations/isolation |
+| 0m1-18 | Ключ говорил, что атомарная запись в несколько таблиц невозможна | Уточнён текст вопроса; вариант A: Nothing extra is needed: all writes inside `foreachBatch()` commit together with the checkpoint; C: Run all writes in one non-interactive transaction: `spark.sql("BEGIN ATOMIC ... END;")`; объяснения RU и EN | https://docs.databricks.com/aws/en/transactions/transaction-modes |
+| 0m1-20 | Вопрос просил magic command, а ключ ею не был; _sqldf тоже работает | Уточнён текст вопроса; объяснение EN | https://docs.databricks.com/aws/en/notebooks/notebooks-code |
+| 0m1-22 | %run подан как лучший способ без оговорки | Объяснения RU и EN | https://docs.databricks.com/aws/en/notebooks/notebook-workflows |
+| 0m1-26 | Варианты A и C тоже работали: dbfs:/Volumes это допустимый путь | Уточнён текст вопроса; вариант A: `dbutils.fs.ls("dbfs:/mnt/catalog/schema/volume")`; C: `spark.read.format("parquet").load("/Volumes/catalog/schema/volume")`; объяснения RU и EN | https://docs.databricks.com/aws/en/volumes/ и https://docs.databricks.com/aws/en/dev-tools/databricks-utils |
+| 0m1-29 | В ключе не хватало volumes; прямой путь якобы обходит governance | Вариант A: Update all paths to use `s3://` or `gs://` URLs directly; B: Create external locations and external volumes in Unity Catalog, then use `/Volumes/` paths; объяснения RU и EN | https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage |
+| 0m1-30 | Флага -d у databricks api нет, и не хватало warehouse_id | Вариант D: `databricks api post /api/2.0/sql/statements --json '{"warehouse_id": "<id>", "statement": "SELECT * FROM table"}'`; объяснения RU и EN | https://docs.databricks.com/aws/en/dev-tools/cli/reference/api-commands |
+| 0m1-33 | Не было разбора EN | Добавлено объяснение EN | https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table-manage-column |
+| 0m1-36 | Не было разбора EN | Добавлено объяснение EN | https://docs.databricks.com/aws/en/tables/history |
+| 0m1-37 | caseSensitive = true не даёт хранить две такие колонки в Delta | Уточнён текст вопроса; объяснения RU и EN | https://docs.delta.io/delta-batch/ |
+| 0m1-39 | SCD type 2 тоже давал след исправления; условие не исключало его | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/what-is-change-data-capture (страница подтверждает часть, остальное вывод) |
+| 0m1-40 | Без USE CATALOG прав из ключа мало | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts |
+| 0m1-48 | При FAIL UPDATE метрики expectations не записываются | Вариант D: Read the `EXPECTATION_VIOLATION` error in the pipeline's event log; объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/expectations |
+| 0m1-57 | Не было разбора EN | Добавлено объяснение EN | https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands |
+| 0m1-58 | В режиме triggered обе таблицы обновляются вместе, условие было невозможным | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/concepts/pipeline-mode |
+| 0m1-60 | EN: поля num_dropped_records нет | Объяснение EN | https://docs.databricks.com/aws/en/ldp/monitor-event-logs |
+| 0m1-61 | Целевой размер файла «1 ГБ по умолчанию» неверен для 2 ТБ | Вариант A: Run `OPTIMIZE` once to compact the existing files to the autotuned target size; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/tune-file-size |
+| 0m2-1 | EN не называл рекомендуемые file events | Объяснение EN | https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-detection-modes |
+| 0m2-2 | Сбой якобы только без настройки evolution; режим по умолчанию тоже один раз останавливает поток | Уточнён текст вопроса; вариант A: New columns stop the stream with an `UnknownFieldException`; the merged schema is saved, and the next restart continues with it; B: Auto Loader adds the new columns without stopping the stream and backfills them in the existing data; объяснения RU и EN | https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema |
+| 0m2-3 | MERGE с отдельным INSERT не лучше варианта B; классический приём это один MERGE с NULL-ключом | Вариант B: Two separate auto-committed SQL statements: first an UPDATE to close changed records, then an INSERT for the new versions; D: A single MERGE whose source is a UNION of the staged rows and a copy of the changed rows with a NULL merge key: the matched row closes the old record, and the row with the NULL key is inserted as the new version; объяснения RU и EN | https://docs.delta.io/delta-update/ |
+| 0m2-7 | Не было разбора EN | Добавлено объяснение EN | https://docs.databricks.com/aws/en/optimizations/predictive-optimization |
+| 0m2-8 | В PySpark колонки передают списком, а не отдельными аргументами | Уточнён текст вопроса; вариант B: Replace `dropDuplicates()` with `dropDuplicatesWithinWatermark(["sensor_id", "reading_id"])` which uses the existing watermark to bound deduplication state | https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.dropDuplicatesWithinWatermark.html |
+| 0m2-13 | EN: без watermark якобы работает только complete | Объяснение EN | https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html |
+| 0m2-18 | Ключ -1 это тоже принятый приём, вариант C был защитимым | Вариант C: Set the product key of these fact records to NULL and load them into the fact table without any later correction; D: Route fact records with unknown dimension keys to an "early-arriving facts" holding table, and reprocess them in the next pipeline run after the dimension has been loaded; объяснения RU и EN | https://www.databricks.com/blog/2020/12/15/handling-late-arriving-dimensions-using-a-reconciliation-pattern.html |
+| 0m2-29 | Не было разбора EN | Добавлено объяснение EN | https://docs.databricks.com/aws/en/jobs/scheduled |
+| 0m2-30 | Global init scripts работают не на каждом compute | Уточнён текст вопроса; вариант B: Global init scripts run first on every such cluster in the workspace, followed by cluster-scoped init scripts, allowing the monitoring agent to be installed globally while team-specific libraries are added via cluster-scoped scripts; объяснения RU и EN | https://docs.databricks.com/aws/en/init-scripts/ и https://docs.databricks.com/aws/en/init-scripts/global |
+| 0m2-35 | Shallow clone не копирует журнал: истории источника в клоне нет | Вариант A: Use SHALLOW CLONE, which copies only the table metadata and references the original data files, providing a fast and storage-efficient copy | https://docs.databricks.com/aws/en/tables/operations/clone |
+| 0m2-36 | Вариант D (партиции по дате) тоже был допустим | Вариант D: Partition by both `sensor_id` and `reading_date`, since they are the most granular columns; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/partitions |
+| 0m2-39 | Объяснение говорило, что CHECK пропускает NULL; в Delta такая строка нарушает правило | Вариант C: Only the NOT NULL constraint fails the write; rows that violate the CHECK constraint are dropped, and the remaining records are written; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/constraints и https://raw.githubusercontent.com/delta-io/delta/master/spark/src/main/scala/org/apache/spark/sql/delta/constraints/CheckDeltaInvariant.scala |
+| 0m2-49 | Ganglia заменена на compute metrics с Runtime 13; YARN в Databricks не используется | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/release-notes/runtime/13.0 |
+| 0m2-50 | Ganglia больше нет, название заменено в неверном варианте | Вариант D: Configure compute metric thresholds on each cluster to trigger email alerts when CPU utilization drops below expected levels | https://docs.databricks.com/aws/en/release-notes/runtime/13.0 |
+| 0m2-54 | Blue-green тоже даёт проверку и мгновенный откат, вариант A был защитимым | Вариант A: Blue-green deployment: deploy the new pipeline version alongside the old one, then switch all traffic to it at once without running it on production data first; объяснения RU и EN | нет страницы: решение по смыслу вопроса |
+| 0m2-55 | Поля expectations.dropped_records в event log нет | Вариант B: Query the event log for `flow_progress` events, read `data_quality.dropped_records` and compare the drop rate against the 0.1% threshold; объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/monitor-event-logs |
+| 0m2-58 | Для агрегатов документация советует materialized view, а ключ требовал streaming table | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/concepts/streaming-tables и https://docs.databricks.com/aws/en/ldp/concepts/materialized-views |
+| 0m2-60 | EN: ZORDER якобы всегда переписывает все файлы | Объяснение EN | https://docs.databricks.com/aws/en/tables/data-skipping и https://docs.databricks.com/aws/en/tables/clustering |
+| 0p01-3 | EN: skipChangeCommits назван несуществующим, ignoreChanges описан неверно | Объяснения RU и EN | https://docs.databricks.com/aws/en/structured-streaming/delta-lake |
+| 0p01-4 | Для inner join watermark необязателен, для outer join обязателен | Уточнён текст вопроса; вариант C: A watermark and an event-time range condition must be defined; объяснения RU и EN | https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html |
+| 0p01-8 | В PySpark колонки передают списком, а не отдельными аргументами | Вариант A: `dropDuplicatesWithinWatermark(["device_id", "reading_id"])` with the existing watermark; B: `dropDuplicates(["device_id", "reading_id"])` without any watermark | https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.dropDuplicatesWithinWatermark.html |
+| 0p01-9 | С Runtime 17.3 LTS RocksDB уже включён по умолчанию | Уточнён текст вопроса; объяснение EN | https://docs.databricks.com/aws/en/structured-streaming/rocksdb-state-store |
+| 0p01-12 | EN: 2.1 названа текущей версией, сейчас это 2.2 | Объяснения RU и EN | https://docs.databricks.com/api/workspace/jobs/runnow |
+| 0p01-13 | «~60% дешевле» не подтверждено | Объяснение EN | https://www.databricks.com/product/pricing (страница подтверждает часть, остальное вывод) |
+| 0p01-17 | EN: MV якобы всегда пересчитывается целиком | Объяснение EN | https://docs.databricks.com/aws/en/ldp/concepts/materialized-views |
+| 0p01-19 | Верным был устаревший префикс LIVE | Вариант C: `SELECT * FROM source_table`; добавлено объяснение EN | https://docs.databricks.com/aws/en/ldp/live-schema |
+| 0p01-20 | EN: development якобы меняет размер кластера | Объяснение EN | https://docs.databricks.com/aws/en/ldp/updates |
+| 0p01-21 | В ключе команда CLI, которой нет: pipelines start | Вариант A: Use `databricks pipelines start-update <pipeline-id> --full-refresh`; объяснение EN | https://docs.databricks.com/aws/en/dev-tools/cli/reference/pipelines-commands |
+| 0p01-38 | Объяснение: режим вывода в pipeline описан неточно | Объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/concepts/flows |
+| 0p01-39 | AUTO CDC появился в новых версиях Spark, в 4.1 его нет | Объяснения RU и EN | https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html |
+| 0p02-3 | USING ICEBERG для streaming table существует (Beta), но без AUTO CDC | Объяснения RU и EN | https://docs.databricks.com/aws/en/ldp/managed-iceberg |
+| 0p02-7 | Change tracking уже поддерживает SCD type 2, но теряет промежуточные изменения | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/sql-server-pipeline |
+| 0p03-2 | Ключ «Both A and B»: SELECT ничего не восстанавливает | **Ключ D → A**; уточнён текст вопроса; вариант D: Both A and B restore the table to its earlier state; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/history |
+| 0p03-7 | EN: «нет статистики» верно не для всех VARIANT | Объяснение EN | https://docs.databricks.com/aws/en/tables/features/variant |
+| 0p05-3 | EN: clustering работает «без OPTIMIZE»; условие не называло predictive optimization | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/clustering и https://docs.databricks.com/aws/en/optimizations/predictive-optimization |
+| 0p05-4 | Ключ «All of the above»: отсечение партиций показывает только PartitionFilters | **Ключ D → A**; вариант D: All of the above show that partition pruning is working; объяснения RU и EN | https://raw.githubusercontent.com/apache/spark/master/sql/core/src/main/scala/org/apache/spark/sql/execution/DataSourceScanExec.scala |
+| 0p05-7 | Вопрос был общим, а ответ верен только для 10 ГБ | Уточнён текст вопроса | https://spark.apache.org/docs/latest/sql-performance-tuning.html (страница подтверждает часть, остальное вывод) |
+| 0p05-11 | «~60% дешевле» не подтверждено | Объяснение EN | https://www.databricks.com/product/pricing (страница подтверждает часть, остальное вывод) |
+| 0p05-14 | EN: «CPU cores don't affect memory spill» неточно | Объяснения RU и EN | https://spark.apache.org/docs/latest/tuning.html (страница подтверждает часть, остальное вывод) |
+| 0p05-17 | Для managed таблиц это включено само, поэтому речь о внешней таблице | Уточнён текст вопроса; объяснение EN | https://docs.databricks.com/aws/en/tables/tune-file-size |
+| 0p05-18 | Стартовая версия включительна | Вариант A: Read with `.option("readChangeFeed", "true")` from the version after the last processed one and keep rows where `_change_type` is `update_postimage` or `delete`; объяснения RU и EN | https://docs.databricks.com/aws/en/tables/features/change-data-feed |
+| 0p05-22 | В условии три колонки, а вариант C говорил «all five» | Вариант C: Define liquid clustering on five keys (`region`, `product_id`, `order_date` and two more columns) and run `OPTIMIZE FULL` every night | https://docs.databricks.com/aws/en/tables/clustering |
+| 0p05-23 | Не сказано, что VACUUM ждёт срок хранения | Объяснения RU и EN | https://docs.databricks.com/aws/en/tables/features/deletion-vectors |
+| 0p06-1 | EN советовал is_member, это проверка групп workspace | Объяснение EN | https://docs.databricks.com/aws/en/sql/language-manual/functions/is_member |
+| 0p06-4 | Текст запросов хранит system.query.history, а не audit | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/admin/system-tables/audit-logs и https://docs.databricks.com/aws/en/admin/system-tables/query-history |
+| 0p06-5 | Dynamic view тоже решала задачу | Уточнён текст вопроса; вариант A: Create a dynamic view that checks `is_account_group_member('pii_readers')` and conditionally shows full or masked values; объяснения RU и EN | https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/ |
+| 0p06-7 | EN не учитывал deletion vectors | Объяснение EN | https://docs.databricks.com/aws/en/tables/features/deletion-vectors |
+| 0p06-15 | Без EXCEPT для officers они остались бы под маской и после исправления | Уточнён текст вопроса; объяснение RU | https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements |
+| 0p07-4 | EN: владельца таблицы в columns нет | Объяснение EN | https://docs.databricks.com/aws/en/sql/language-manual/information-schema/columns |
+| 0p08-2 | Метрика в Spark UI теперь называется Shuffle Read Fetch Wait Time | Уточнён текст вопроса; объяснение EN | https://spark.apache.org/docs/latest/web-ui.html |
+| 0p08-10 | bundle validate не проверяет права | Уточнён текст вопроса; объяснения RU и EN | https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands |
+| 0p08-13 | Доставка application logs с serverless уже есть (Beta) | Объяснения RU и EN | https://docs.databricks.com/aws/en/compute/serverless/limitations |
+| 0p08-14 | Таблица региональная, хранение 395 дней, а не 365 | Уточнён текст вопроса; объяснение EN | https://docs.databricks.com/aws/en/admin/system-tables/jobs |
+| 0p09-7 | EN: порог для партиций назван 1 ТБ, сейчас 100 ТБ | Объяснение EN | https://docs.databricks.com/aws/en/tables/partitions |
 
 ## Не подтверждено страницей документации
 - HARD, фильтр по url: 32 символа это значение по умолчанию из Delta Lake. Страница Databricks говорит только, что длинные строки обрезаются.
 - PRO, перенос из hive_metastore: SYNC, DEEP CLONE и повторная выдача прав проверены по знаниям, не по странице.
 - PRO, правка job в интерфейсе: фразу «обратной синхронизации нет» страница о bundles прямо не подтверждает.
+- 0m2-54: стратегии canary и blue-green для pipeline в документации не описаны, вариант A изменён по смыслу вопроса.
+- 0m1-39: страница описывает SCD type 1 и 2, а выбор для исправления ошибок это вывод.
+- 0p05-11, 0p01-13: точную разницу цен DBU страница цен не называет, поэтому «~60%» убрано.

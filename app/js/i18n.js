@@ -188,7 +188,7 @@ window.I18N = {
   reviewRu: ['Разбор на русском', 'Review in Russian', 'Erklärung auf Russisch'],
   originalEn: ['Оригинал разбора (English)', 'Original review (English)', 'Originalerklärung (Englisch)'],
   fixed: ['исправлено', 'corrected', 'korrigiert'],
-  fixedNote: ['В исходном сборнике здесь была ошибка или два верных ответа. Один вариант изменён.', 'The original had a mistake or two correct answers here. One option was changed.', 'Im Original gab es hier einen Fehler oder zwei richtige Antworten. Eine Option wurde geändert.'],
+  fixedNote: ['В исходном сборнике здесь была ошибка или два верных ответа. Вопрос, вариант или ключ исправлен.', 'The original had a mistake or two correct answers here. The question, an option or the key was corrected.', 'Im Original gab es hier einen Fehler oder zwei richtige Antworten. Frage, Option oder Schlüssel wurde korrigiert.'],
   noMistakes: ['Ошибок нет.', 'No mistakes.', 'Keine Fehler.'],
   nothingLeft: ['Здесь вопросов не осталось. Смените фильтр.', 'No questions left here. Change the filter.', 'Hier sind keine Fragen übrig. Ändere den Filter.'],
   scoreByTopic: ['Счёт по темам', 'Score by topic', 'Ergebnis nach Thema'],

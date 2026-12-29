@@ -139,10 +139,10 @@ Most content was compared with the official Databricks documentation. The table 
 | Content | What was checked | Result |
 |---|---|---|
 | 82 interview questions | All read; risky claims compared with official pages | 13 corrected, [list](research/interview-corrections.md) |
-| 246 exam-style questions | Compared with documentation | 13 corrected, 3 of them had a wrong key, [list](research/question-corrections.md) |
+| 246 exam-style questions | Compared with documentation | 21 corrected, 4 of them had a wrong key, [list](research/question-corrections.md) |
 | 59 questions from research | Each has a link to an official page | [Import](tools/import_questions.py) rejects a question without one |
 | Lessons | Claims compared with documentation | 21 corrections in 11 lessons, [list](research/lesson-corrections.json) |
-| Question bank, 1,317 | **868 answers were not re-checked** (sets q1, q3, q4, q5) | The knowledge base marks them `unverified`; 12 questions in the other two sets were corrected |
+| Question bank, 1,317 | **868 answers were not re-checked** (sets q1, q3, q4, q5) | The knowledge base marks them `unverified`; 85 questions in the other two sets were corrected |
 | 59 basic questions, 13 theory chapters | **No recorded check** | The knowledge base marks them `unverified`; compare them with the documentation yourself |
 | Code samples | **Not executed on Databricks** | Read them as examples, test before use |
 
